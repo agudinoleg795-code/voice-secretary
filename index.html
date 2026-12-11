@@ -256,7 +256,7 @@
     background: linear-gradient(135deg, rgba(229, 193, 123, .22), rgba(180, 138, 62, .1));
     border-color: var(--gold);
     color: var(--gold-bright);
-                                             }
+  }
     .task-list {
     display: flex;
     flex-direction: column;
@@ -484,7 +484,7 @@
     </div>
   </div>
 </div>
-<script>
+  <script>
 const STORAGE_KEY = 'voice_secretary_tasks_v1';
 let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 let currentTab = 'active';
@@ -579,7 +579,7 @@ function normalizeSpokenNumbers(str) {
   s = s.replace(/\b([01]?[0-9]|2[0-3])\.([0-5][0-9])\b/g, '$1:$2');
   return s;
 }
-  function parseVoiceCommand(raw) {
+    function parseVoiceCommand(raw) {
   let text = raw.trim();
   const now = new Date();
   let target = new Date(now.getTime());
@@ -709,7 +709,7 @@ function normalizeSpokenNumbers(str) {
     .replace(/^(эй\s+секретарь|секретарь|пожалуйста|напомни(\s+мне)?|запиши|поставь\s+напоминание|нужно|надо)\s*/i, '')
     .replace(/^(что\s+)?(нужно|надо)\s+/i, '')
     .replace(/\s+/g, ' ')
-    .replace(/^[,.-:\s]+|[,.-:\s]+$/g, '')
+    .replace(/^[,.\-:\s]+|[,.\-:\s]+$/g, '')
     .trim();
 
   if (!clean) clean = text;
@@ -724,8 +724,8 @@ function normalizeSpokenNumbers(str) {
     cat: isBiz ? 'biz' : 'life',
     done: false
   };
-  }
-  async function initNativeNotifications() {
+    }
+    async function initNativeNotifications() {
   const ln = window.Capacitor?.Plugins?.LocalNotifications;
   if (!ln) return;
   try {
@@ -820,15 +820,21 @@ async function toggleListen() {
         maxResults: 1,
         prompt: 'Говорите задачу и время...',
         partialResults: false,
-        popup: false
+        popup: true
       });
       stopListeningUI();
-      const spoken = res.matches && res.matches[0];
-      if (spoken) createTaskFromPhrase(spoken);
-      else transcriptEl.textContent = 'Не расслышала, попробуй ещё раз';
+      const list = Array.isArray(res?.matches) ? res.matches : (Array.isArray(res) ? res : []);
+      const spoken = typeof list[0] === 'string' ? list[0].trim() : '';
+      if (spoken && spoken.toLowerCase() !== 'undefined') {
+        createTaskFromPhrase(spoken);
+      } else {
+        transcriptEl.textContent = 'Не расслышала, нажми и скажи ещё раз';
+      }
       return;
     } catch (e) {
       stopListeningUI();
+      transcriptEl.textContent = 'Голосовой ввод отменён или недоступен';
+      return;
     }
   }
 
@@ -849,8 +855,8 @@ async function toggleListen() {
   recognition.onresult = e => {
     let interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) finalTranscript += e.results[i].transcript;
-      else interim += e.results[i].transcript;
+      if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
     }
     transcriptEl.innerHTML = `🎙️ <span>${finalTranscript || interim}</span>`;
   };
@@ -862,7 +868,10 @@ async function toggleListen() {
 
   recognition.onend = () => {
     stopListeningUI();
-    if (finalTranscript.trim()) createTaskFromPhrase(finalTranscript);
+    const cleanFinal = (finalTranscript || '').trim();
+    if (cleanFinal && cleanFinal.toLowerCase() !== 'undefined') {
+      createTaskFromPhrase(cleanFinal);
+    }
   };
 
   recognition.start();
@@ -872,7 +881,7 @@ function startListeningUI() {
   isListening = true;
   micStage.classList.add('listening');
   micLabel.textContent = 'Слушаю...';
-  transcriptEl.innerHTML = '🎙️ Говори задачу и время...';
+  transcriptEl.innerHTML = '🎙️ <span>Говори задачу и время...</span>';
 }
 
 function stopListeningUI() {
@@ -1013,3 +1022,4 @@ renderTasks();
 </script>
 </body>
 </html>
+  
