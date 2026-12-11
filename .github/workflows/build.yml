@@ -17,14 +17,14 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Setup Capacitor & Voice Plugins
+      - name: Setup Capacitor 7 & Voice Plugins
         run: |
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@5 @capacitor-community/text-to-speech@6
+          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-community/speech-recognition@7 @capacitor-community/text-to-speech@7
           npx cap init "Voice Secretary" "com.voicesecretary.pro" --web-dir www
           npx cap add android
 
