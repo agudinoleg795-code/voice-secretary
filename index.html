@@ -41,7 +41,7 @@
     max-width: 460px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
     padding-bottom: 24px;
   }
 
@@ -96,7 +96,7 @@
 
   .mic-stage {
     position: relative;
-    padding: 18px 14px 14px;
+    padding: 16px 14px 14px;
     border-radius: 22px;
     background: linear-gradient(180deg, var(--card2), var(--card));
     border: 1px solid rgba(255, 255, 255, .07);
@@ -104,13 +104,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
   }
 
   .orb-wrap {
     position: relative;
-    width: 116px;
-    height: 116px;
+    width: 112px;
+    height: 112px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -143,8 +143,8 @@
   }
 
   .mic-orb {
-    width: 92px;
-    height: 92px;
+    width: 88px;
+    height: 88px;
     border-radius: 50%;
     border: none;
     cursor: pointer;
@@ -171,7 +171,7 @@
   }
 
   .mic-icon {
-    font-size: 26px;
+    font-size: 25px;
     line-height: 1;
   }
 
@@ -184,7 +184,7 @@
 
   .live-transcript {
     width: 100%;
-    min-height: 38px;
+    min-height: 40px;
     padding: 8px 12px;
     border-radius: 12px;
     background: rgba(6, 7, 10, .75);
@@ -235,19 +235,19 @@
 
   .tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
   }
 
   .tab {
-    padding: 9px 4px;
+    padding: 9px 2px;
     border-radius: 11px;
     border: 1px solid rgba(255, 255, 255, .07);
     background: var(--card);
     color: var(--muted);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: .6px;
+    letter-spacing: .4px;
     text-transform: uppercase;
     cursor: pointer;
   }
@@ -256,8 +256,31 @@
     background: linear-gradient(135deg, rgba(229, 193, 123, .22), rgba(180, 138, 62, .1));
     border-color: var(--gold);
     color: var(--gold-bright);
+    }
+    .fin-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--card2);
+    border: 1px solid var(--gold-dim);
+    text-align: center;
   }
-    .task-list {
+
+  .fin-box-lbl {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .fin-box-val {
+    font-size: 13px;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+
+  .task-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -293,7 +316,7 @@
 
   .task-time {
     font-family: monospace;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 900;
     color: var(--gold-bright);
     background: rgba(229, 193, 123, .12);
@@ -428,7 +451,7 @@
 
   .empty {
     text-align: center;
-    padding: 26px 12px;
+    padding: 24px 12px;
     color: var(--muted);
     font-size: 12px;
     line-height: 1.5;
@@ -440,7 +463,7 @@
   <div class="top-bar">
     <div class="brand">
       <div class="brand-title">VOICE SECRETARY</div>
-      <div class="brand-sub">AI Audio Organizer PRO</div>
+      <div class="brand-sub">Full AI Assistant PRO</div>
     </div>
     <button class="brief-btn" onclick="speakBriefing()">🔊 План дня</button>
   </div>
@@ -455,20 +478,22 @@
       </button>
     </div>
     <div class="live-transcript" id="transcript">
-      Нажми сферу и скажи:<br><span>«Завтра в 10:30 позвонить клиенту»</span> или <span>«Через 15 минут выключить плиту»</span>
+      Скажи: <span>«В 19:00 репетиция»</span>, <span>«Заметка купить струны»</span>,<br><span>«Расход 1500 бензин»</span> или <span>«Включи музыку»</span>
     </div>
     <div class="quick-row">
-      <input class="quick-inp" id="manualInput" placeholder="Или впиши: Сегодня в 19:00 встреча...">
+      <input class="quick-inp" id="manualInput" placeholder="Задача, заметка, расход или команда...">
       <button class="quick-add" onclick="addFromInput()">+</button>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab active" onclick="setTab('active', this)">Активные</button>
-    <button class="tab" onclick="setTab('biz', this)">Бизнес</button>
+    <button class="tab active" onclick="setTab('active', this)">Задачи</button>
+    <button class="tab" onclick="setTab('notes', this)">Заметки</button>
+    <button class="tab" onclick="setTab('fin', this)">Финансы</button>
     <button class="tab" onclick="setTab('done', this)">Архив</button>
   </div>
 
+  <div id="finSummary" style="display:none"></div>
   <div class="task-list" id="taskList"></div>
 </div>
 
@@ -484,9 +509,15 @@
     </div>
   </div>
 </div>
-  <script>
-const STORAGE_KEY = 'voice_secretary_tasks_v1';
+      <script>
+const STORAGE_KEY = 'voice_secretary_tasks_v2';
+const NOTES_KEY = 'voice_secretary_notes_v2';
+const FIN_KEY = 'voice_secretary_fin_v2';
+
 let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+let finances = JSON.parse(localStorage.getItem(FIN_KEY) || '[]');
+
 let currentTab = 'active';
 let isListening = false;
 let activeAlarmId = null;
@@ -497,9 +528,11 @@ const transcriptEl = document.getElementById('transcript');
 const micStage = document.getElementById('micStage');
 const micLabel = document.getElementById('micLabel');
 
-function saveTasks() {
+function saveAll() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  renderTasks();
+  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  localStorage.setItem(FIN_KEY, JSON.stringify(finances));
+  renderAll();
 }
 
 function unlockAudio() {
@@ -521,8 +554,8 @@ function playChime() {
     unlockAudio();
     const ac = sharedAudioCtx;
     if (!ac) return;
-    const notes = [523.25, 659.25, 783.99, 1046.51];
-    notes.forEach((freq, idx) => {
+    const notesArr = [523.25, 659.25, 783.99, 1046.51];
+    notesArr.forEach((freq, idx) => {
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = 'sine';
@@ -579,13 +612,215 @@ function normalizeSpokenNumbers(str) {
   s = s.replace(/\b([01]?[0-9]|2[0-3])\.([0-5][0-9])\b/g, '$1:$2');
   return s;
 }
-    function parseVoiceCommand(raw) {
+
+// 1. Обработка системных команд (музыка, приложения, звонки, калькулятор)
+function handleSystemOrUtilityCommand(raw) {
+  const low = raw.toLowerCase().trim();
+  const sys = window.AndroidSystem;
+
+  // Управление музыкой / плеером
+  if (/(включи|запусти|поставь)\s+(музыку|трек|песню|плеер)|продолжи\s+воспроизведение|\bплей\b|\bplay\b/i.test(low)) {
+    if (sys && sys.mediaAction) sys.mediaAction('play');
+    transcriptEl.innerHTML = '🎵 <span>Включаю музыку</span>';
+    speakText('Включаю музыку');
+    return true;
+  }
+  if (/(останови|выключи|поставь\s+на\s+паузу)\s+(музыку|трек|песню|плеер)|\bпауза\b|\bстоп\b/i.test(low)) {
+    if (sys && sys.mediaAction) sys.mediaAction('pause');
+    transcriptEl.innerHTML = '⏸️ <span>Ставлю на паузу</span>';
+    speakText('Пауза');
+    return true;
+  }
+  if (/(следующий|следующая|дальше|переключи)\s*(трек|песня|песню)?/i.test(low)) {
+    if (sys && sys.mediaAction) sys.mediaAction('next');
+    transcriptEl.innerHTML = '⏭️ <span>Следующий трек</span>';
+    speakText('Следующий трек');
+    return true;
+  }
+  if (/(предыдущий|предыдущая|назад|верни)\s*(трек|песня|песню)?/i.test(low)) {
+    if (sys && sys.mediaAction) sys.mediaAction('prev');
+    transcriptEl.innerHTML = '⏮️ <span>Предыдущий трек</span>';
+    speakText('Предыдущий трек');
+    return true;
+  }
+
+  // Запуск популярных приложений
+  const appMatch = low.match(/(?:открой|запусти)\s+([а-яa-z0-9\s]+)/i);
+  if (appMatch) {
+    const appName = appMatch[1].trim();
+    const apps = [
+      { keys: ['телеграм', 'telegram', 'тг'], pkgs: ['org.telegram.messenger', 'org.thunderdog.challegram'], title: 'Telegram' },
+      { keys: ['ватсап', 'whatsapp', 'вотсап'], pkgs: ['com.whatsapp'], title: 'WhatsApp' },
+      { keys: ['ютуб', 'youtube'], pkgs: ['com.google.android.youtube'], title: 'YouTube' },
+      { keys: ['яндекс музык', 'музыку яндекс'], pkgs: ['ru.yandex.music'], title: 'Яндекс Музыку' },
+      { keys: ['вк музык', 'вконтакте', 'вк'], pkgs: ['com.vkontakte.android', 'com.uma.musicvk'], title: 'ВКонтакте' },
+      { keys: ['навигатор', 'яндекс навигатор'], pkgs: ['ru.yandex.yandexnavi'], title: 'Яндекс Навигатор' },
+      { keys: ['карты', 'яндекс карты'], pkgs: ['ru.yandex.yandexmaps', 'com.google.android.apps.maps'], title: 'Карты' },
+      { keys: ['камеру', 'камера'], pkgs: ['com.android.camera', 'com.sec.android.app.camera', 'com.xiaomi.camera'], title: 'Камеру' },
+      { keys: ['настройки'], pkgs: ['com.android.settings'], title: 'Настройки' }
+    ];
+    for (const item of apps) {
+      if (item.keys.some(k => appName.includes(k))) {
+        let opened = false;
+        if (sys && sys.launchApp) {
+          for (const p of item.pkgs) {
+            if (sys.launchApp(p)) { opened = true; break; }
+          }
+        }
+        transcriptEl.innerHTML = opened ? `🚀 Открываю <span>${item.title}</span>` : `⚠️ Приложение <span>${item.title}</span> не найдено`;
+        speakText(opened ? `Открываю ${item.title}` : `Не нашла приложение ${item.title}`);
+        return true;
+      }
+    }
+  }
+
+  // Звонок по номеру
+  const callMatch = low.match(/(?:позвони|набери)\s+([+\d\s\-()]{5,})/i);
+  if (callMatch) {
+    const phone = callMatch[1].replace(/[^\d+]/g, '');
+    if (sys && sys.openDialer) sys.openDialer(phone);
+    else window.location.href = 'tel:' + phone;
+    transcriptEl.innerHTML = `📞 Набираю <span>${phone}</span>`;
+    speakText('Открываю набор номера');
+    return true;
+  }
+
+  // Голосовой калькулятор
+  const pctMatch = low.match(/(?:сколько\s+будет|посчитай)?\s*(\d+(?:[.,]\d+)?)\s*процент[а-я]*\s+от\s+(\d+(?:[.,]\d+)?)/i);
+  if (pctMatch) {
+    const p = parseFloat(pctMatch[1].replace(',', '.'));
+    const base = parseFloat(pctMatch[2].replace(',', '.'));
+    const res = Math.round((base * p / 100) * 100) / 100;
+    transcriptEl.innerHTML = `🧮 ${p}% от ${base} = <span>${res}</span>`;
+    speakText(`Будет ${res}`);
+    return true;
+  }
+
+  const calcMatch = low.match(/(?:сколько\s+будет|посчитай)\s+(\d+(?:[.,]\d+)?)\s*(плюс|\+|минус|-|умножить\s+на|умножить|х|x|\*|разделить\s+на|разделить|делить\s+на|\/)\s*(\d+(?:[.,]\d+)?)/i);
+  if (calcMatch) {
+    const a = parseFloat(calcMatch[1].replace(',', '.'));
+    const op = calcMatch[2];
+    const b = parseFloat(calcMatch[3].replace(',', '.'));
+    let res = 0;
+    if (/плюс|\+/.test(op)) res = a + b;
+    else if (/минус|-/.test(op)) res = a - b;
+    else if (/умнож|х|x|\*/.test(op)) res = a * b;
+    else if (/дел|\//.test(op)) res = b !== 0 ? Math.round((a / b) * 100) / 100 : 'ошибка деления на ноль';
+    transcriptEl.innerHTML = `🧮 Результат: <span>${res}</span>`;
+    speakText(`Будет ${res}`);
+    return true;
+  }
+
+  return false;
+}
+        // 2. Умный маршрутизатор: Финансы / Заметка / Напоминание с повтором
+function processSmartPhrase(raw) {
+  const text = raw.trim();
+  if (!text) return;
+
+  // Сначала проверяем системные команды и калькулятор
+  if (handleSystemOrUtilityCommand(text)) return;
+
+  // Проверка на Финансы ("расход 1500 бензин", "потратил 500 кофе", "доход 25000 концерт")
+  const finMatch = text.match(/^(?:запиши\s+)?(расход|потратил|трата|доход|получил|приход|заработал)\s+(\d+(?:[.,]\d+)?)\s*(?:руб[а-я]*|₽)?\s*(.*)$/i);
+  if (finMatch) {
+    const isIncome = /(доход|получил|приход|заработал)/i.test(finMatch[1]);
+    const amount = parseFloat(finMatch[2].replace(',', '.'));
+    let title = (finMatch[3] || '').trim() || (isIncome ? 'Доход' : 'Расход');
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+
+    finances.unshift({
+      id: Date.now(),
+      type: isIncome ? 'in' : 'out',
+      amount: amount,
+      title: title,
+      date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+    });
+    saveAll();
+    setTab('fin', document.querySelectorAll('.tab')[2]);
+    transcriptEl.innerHTML = `💰 ${isIncome ? 'Доход' : 'Расход'} <span>${amount} ₽</span>: «${title}»`;
+    speakText(`Записала ${isIncome ? 'доход' : 'расход'} ${amount} рублей: ${title}`);
+    return;
+  }
+
+  // Явная заметка ("заметка ...", "идея ...", "запиши мысль ...")
+  const explicitNote = text.match(/^(?:заметка|идея|запиши\s+идею|запиши\s+заметку|мысль)[:,\s]+(.+)$/i);
+  if (explicitNote) {
+    const noteText = explicitNote[1].trim();
+    saveNoteItem(noteText);
+    return;
+  }
+
+  // Разбор времени и даты для Напоминания
+  const parsed = parseVoiceCommand(text);
+
+  // Если время не называли вообще и это не команда "напомни" — сохраняем как Заметку!
+  if (!parsed.hasExplicitTime && !/^(напомни|будильник|поставь\s+напоминание)/i.test(text)) {
+    saveNoteItem(parsed.text);
+    return;
+  }
+
+  tasks.push(parsed.task);
+  tasks.sort((a, b) => a.time - b.time);
+  saveAll();
+  scheduleNativeAlarm(parsed.task);
+
+  const timeStr = formatTaskTime(parsed.task.time);
+  const repLabel = parsed.task.repeat ? ` (${parsed.task.repeatLabel})` : '';
+  transcriptEl.innerHTML = `✅ Напомню <span>${timeStr}${repLabel}</span>:<br>«${parsed.task.text}»`;
+  speakText(`Записала. Напомню ${timeStr}: ${parsed.task.text}`);
+}
+
+function saveNoteItem(rawNote) {
+  const cleanNote = rawNote.charAt(0).toUpperCase() + rawNote.slice(1);
+  notes.unshift({
+    id: Date.now(),
+    text: cleanNote,
+    date: new Date().toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  });
+  saveAll();
+  setTab('notes', document.querySelectorAll('.tab')[1]);
+  transcriptEl.innerHTML = `📝 Сохранила заметку:<br>«<span>${cleanNote}</span>»`;
+  speakText('Записала в заметки: ' + cleanNote);
+}
+
+function parseVoiceCommand(raw) {
   let text = raw.trim();
   const now = new Date();
   let target = new Date(now.getTime());
   let clean = normalizeSpokenNumbers(text);
   let timeSet = false;
   let daySet = false;
+  let repeat = null;
+  let repeatLabel = '';
+
+  // Повторяющиеся задачи ("каждый день", "каждый понедельник")
+  if (/каждый\s+день|ежедневно/i.test(clean)) {
+    repeat = 'daily';
+    repeatLabel = 'каждый день';
+    clean = clean.replace(/каждый\s+день|ежедневно/i, '');
+  } else {
+    const repDays = [
+      { re: /кажд(?:ый|ое)\s+воскресенье/i, d: 0, lbl: 'по вс' },
+      { re: /каждый\s+понедельник/i, d: 1, lbl: 'по пн' },
+      { re: /каждый\s+вторник/i, d: 2, lbl: 'по вт' },
+      { re: /каждую\s+среду/i, d: 3, lbl: 'по ср' },
+      { re: /каждый\s+четверг/i, d: 4, lbl: 'по чт' },
+      { re: /каждую\s+пятницу/i, d: 5, lbl: 'по пт' },
+      { re: /каждую\s+субботу/i, d: 6, lbl: 'по сб' }
+    ];
+    for (const item of repDays) {
+      if (item.re.test(clean)) {
+        repeat = 'weekly';
+        repeatLabel = item.lbl;
+        let diff = (item.d - now.getDay() + 7) % 7;
+        target.setDate(now.getDate() + diff);
+        clean = clean.replace(item.re, '');
+        daySet = true;
+        break;
+      }
+    }
+  }
 
   const wordNumMap = {
     'ноль': 0, 'один': 1, 'одну': 1, 'час': 1, 'два': 2, 'две': 2,
@@ -697,12 +932,11 @@ function normalizeSpokenNumbers(str) {
     }
   }
 
+  const hasExplicitTime = timeSet || daySet || Boolean(repeat);
+
   if (!timeSet) {
-    if (daySet) {
-      target.setHours(10, 0, 0, 0);
-    } else {
-      target = new Date(now.getTime() + 3600000);
-    }
+    if (daySet) target.setHours(10, 0, 0, 0);
+    else target = new Date(now.getTime() + 3600000);
   }
 
   clean = clean
@@ -715,17 +949,20 @@ function normalizeSpokenNumbers(str) {
   if (!clean) clean = text;
   clean = clean.charAt(0).toUpperCase() + clean.slice(1);
 
-  const isBiz = /(клиент|звонок|позвонить|встреч|счет|счёт|оплат|договор|отчет|отчёт|проект|офис|созвон|директор|босс|заказ)/i.test(clean);
-
   return {
-    id: Date.now() + Math.floor(Math.random() * 1000),
+    hasExplicitTime,
     text: clean,
-    time: target.getTime(),
-    cat: isBiz ? 'biz' : 'life',
-    done: false
-  };
+    task: {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      text: clean,
+      time: target.getTime(),
+      repeat,
+      repeatLabel,
+      done: false
     }
-    async function initNativeNotifications() {
+  };
+        }
+        async function initNativeNotifications() {
   const ln = window.Capacitor?.Plugins?.LocalNotifications;
   if (!ln) return;
   try {
@@ -774,24 +1011,11 @@ async function cancelNativeAlarm(taskId) {
   } catch (e) {}
 }
 
-function createTaskFromPhrase(phrase) {
-  if (!phrase || !phrase.trim()) return;
-  const task = parseVoiceCommand(phrase);
-  tasks.push(task);
-  tasks.sort((a, b) => a.time - b.time);
-  saveTasks();
-  scheduleNativeAlarm(task);
-
-  const timeStr = formatTaskTime(task.time);
-  transcriptEl.innerHTML = `✅ Записал на <span>${timeStr}</span>:<br>«${task.text}»`;
-  speakText(`Записала. Напомню ${timeStr}: ${task.text}`);
-}
-
 function addFromInput() {
   unlockAudio();
   const inp = document.getElementById('manualInput');
   if (!inp.value.trim()) return;
-  createTaskFromPhrase(inp.value);
+  processSmartPhrase(inp.value);
   inp.value = '';
 }
 
@@ -818,7 +1042,7 @@ async function toggleListen() {
       const res = await capSR.start({
         language: 'ru-RU',
         maxResults: 1,
-        prompt: 'Говорите задачу и время...',
+        prompt: 'Говорите задачу, заметку или команду...',
         partialResults: false,
         popup: true
       });
@@ -826,21 +1050,21 @@ async function toggleListen() {
       const list = Array.isArray(res?.matches) ? res.matches : (Array.isArray(res) ? res : []);
       const spoken = typeof list[0] === 'string' ? list[0].trim() : '';
       if (spoken && spoken.toLowerCase() !== 'undefined') {
-        createTaskFromPhrase(spoken);
+        processSmartPhrase(spoken);
       } else {
         transcriptEl.textContent = 'Не расслышала, нажми и скажи ещё раз';
       }
       return;
     } catch (e) {
       stopListeningUI();
-      transcriptEl.textContent = 'Голосовой ввод отменён или недоступен';
+      transcriptEl.textContent = 'Голосовой ввод отменён';
       return;
     }
   }
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
-    transcriptEl.textContent = 'Голосовой ввод не поддерживается — используй строку ввода ниже';
+    transcriptEl.textContent = 'Используй строку ввода ниже';
     return;
   }
 
@@ -861,19 +1085,14 @@ async function toggleListen() {
     transcriptEl.innerHTML = `🎙️ <span>${finalTranscript || interim}</span>`;
   };
 
-  recognition.onerror = () => {
-    stopListeningUI();
-    transcriptEl.textContent = 'Ошибка микрофона — проверь разрешение';
-  };
-
+  recognition.onerror = () => { stopListeningUI(); };
   recognition.onend = () => {
     stopListeningUI();
     const cleanFinal = (finalTranscript || '').trim();
     if (cleanFinal && cleanFinal.toLowerCase() !== 'undefined') {
-      createTaskFromPhrase(cleanFinal);
+      processSmartPhrase(cleanFinal);
     }
   };
-
   recognition.start();
 }
 
@@ -881,7 +1100,7 @@ function startListeningUI() {
   isListening = true;
   micStage.classList.add('listening');
   micLabel.textContent = 'Слушаю...';
-  transcriptEl.innerHTML = '🎙️ <span>Говори задачу и время...</span>';
+  transcriptEl.innerHTML = '🎙️ <span>Говори задачу, заметку или команду...</span>';
 }
 
 function stopListeningUI() {
@@ -908,30 +1127,83 @@ function setTab(tab, btn) {
   currentTab = tab;
   document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  renderTasks();
+  renderAll();
 }
 
-function renderTasks() {
+function copyText(txt) {
+  navigator.clipboard?.writeText(txt).catch(() => {});
+  transcriptEl.innerHTML = '📋 <span>Скопировано в буфер обмена</span>';
+        }
+        function renderAll() {
   const listEl = document.getElementById('taskList');
-  const now = Date.now();
-  let filtered = tasks.filter(t => {
-    if (currentTab === 'done') return t.done;
-    if (currentTab === 'biz') return !t.done && t.cat === 'biz';
-    return !t.done;
-  });
+  const finEl = document.getElementById('finSummary');
+  finEl.style.display = currentTab === 'fin' ? 'block' : 'none';
 
+  if (currentTab === 'notes') {
+    if (!notes.length) {
+      listEl.innerHTML = '<div class="empty">Заметок пока нет.<br>Скажи «Заметка купить струны» или любую фразу без времени.</div>';
+      return;
+    }
+    listEl.innerHTML = notes.map(n => {
+      const safe = n.text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return `<div class="task-card">
+        <div class="task-top">
+          <div class="task-time">📝 ${n.date}</div>
+          <div class="task-cat">Заметка</div>
+        </div>
+        <div class="task-text">${n.text}</div>
+        <div class="task-actions">
+          <button class="act-btn" onclick="copyText('${safe}')">📋 Копия</button>
+          <button class="act-btn" onclick="unlockAudio(); speakText('${safe}')">🔊</button>
+          <button class="act-btn del" onclick="notes = notes.filter(x => x.id !== ${n.id}); saveAll()">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+    return;
+  }
+
+  if (currentTab === 'fin') {
+    const totalIn = finances.filter(f => f.type === 'in').reduce((s, f) => s + f.amount, 0);
+    const totalOut = finances.filter(f => f.type === 'out').reduce((s, f) => s + f.amount, 0);
+    const bal = totalIn - totalOut;
+    finEl.innerHTML = `<div class="fin-summary">
+      <div><div class="fin-box-lbl">Доход</div><div class="fin-box-val" style="color:var(--ok)">+${totalIn} ₽</div></div>
+      <div><div class="fin-box-lbl">Расход</div><div class="fin-box-val" style="color:var(--danger)">-${totalOut} ₽</div></div>
+      <div><div class="fin-box-lbl">Баланс</div><div class="fin-box-val" style="color:var(--gold-bright)">${bal} ₽</div></div>
+    </div>`;
+
+    if (!finances.length) {
+      listEl.innerHTML = '<div class="empty">Финансовых записей нет.<br>Скажи «Расход 1500 бензин» или «Доход 25000 концерт».</div>';
+      return;
+    }
+    listEl.innerHTML = finances.map(f => `<div class="task-card">
+      <div class="task-top">
+        <div class="task-time" style="color:${f.type === 'in' ? 'var(--ok)' : 'var(--danger)'}">${f.type === 'in' ? '+' : '-'}${f.amount} ₽</div>
+        <div class="task-cat">${f.date}</div>
+      </div>
+      <div class="task-text">${f.title}</div>
+      <div class="task-actions">
+        <button class="act-btn del" onclick="finances = finances.filter(x => x.id !== ${f.id}); saveAll()">✕</button>
+      </div>
+    </div>`).join('');
+    return;
+  }
+
+  const now = Date.now();
+  const filtered = tasks.filter(t => currentTab === 'done' ? t.done : !t.done);
   if (!filtered.length) {
-    listEl.innerHTML = '<div class="empty">Список пуст.<br>Нажми на золотую сферу и продиктуй задачу.</div>';
+    listEl.innerHTML = '<div class="empty">Список задач пуст.<br>Нажми на сферу и продиктуй задачу со временем.</div>';
     return;
   }
 
   listEl.innerHTML = filtered.map(t => {
     const isUrgent = !t.done && (t.time - now < 15 * 60000);
     const safeSpeak = t.text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    const repBadge = t.repeatLabel ? ` · 🔁 ${t.repeatLabel}` : '';
     return `<div class="task-card ${isUrgent ? 'urgent' : ''} ${t.done ? 'done' : ''}">
       <div class="task-top">
-        <div class="task-time">${formatTaskTime(t.time)}</div>
-        <div class="task-cat">${t.cat === 'biz' ? '💼 Бизнес' : '🏠 Личное'}</div>
+        <div class="task-time">${formatTaskTime(t.time)}${repBadge}</div>
+        <div class="task-cat">${t.repeat ? 'Повтор' : 'Напоминание'}</div>
       </div>
       <div class="task-text">${t.text}</div>
       <div class="task-actions">
@@ -947,11 +1219,20 @@ function renderTasks() {
 
 function completeTask(id) {
   const t = tasks.find(x => x.id === id);
-  if (t) {
+  if (!t) return;
+  if (t.repeat === 'daily') {
+    t.time += 86400000;
+    tasks.sort((a, b) => a.time - b.time);
+    scheduleNativeAlarm(t);
+  } else if (t.repeat === 'weekly') {
+    t.time += 7 * 86400000;
+    tasks.sort((a, b) => a.time - b.time);
+    scheduleNativeAlarm(t);
+  } else {
     t.done = true;
     cancelNativeAlarm(id);
-    saveTasks();
   }
+  saveAll();
 }
 
 function snoozeTask(id, mins) {
@@ -960,7 +1241,7 @@ function snoozeTask(id, mins) {
     t.time = Math.max(Date.now(), t.time) + mins * 60000;
     t.done = false;
     tasks.sort((a, b) => a.time - b.time);
-    saveTasks();
+    saveAll();
     scheduleNativeAlarm(t);
   }
 }
@@ -968,7 +1249,7 @@ function snoozeTask(id, mins) {
 function deleteTask(id) {
   cancelNativeAlarm(id);
   tasks = tasks.filter(x => x.id !== id);
-  saveTasks();
+  saveAll();
 }
 
 setInterval(() => {
@@ -1018,8 +1299,7 @@ function speakBriefing() {
 }
 
 initNativeNotifications();
-renderTasks();
+renderAll();
 </script>
 </body>
 </html>
-  
