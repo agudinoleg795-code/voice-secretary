@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VOICE SECRETARY PRO</title>
+<style>
+  :root{
+    --bg:#06070a;
+    --card:#0e1017;
+    --card2:#141722;
+    --gold:#e5c17b;
+    --gold-bright:#fde68a;
+    --gold-dim:rgba(229,193,123,.22);
+    --text:#f8fafc;
+    --muted:#8b95a5;
+    --ok:#34d399;
+    --danger:#fb7185;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  body{
+    margin:0;padding:12px;min-height:100vh;
+    background:radial-gradient(circle at 50% 0%,#161926 0%,#06070a 65%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .app{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
+
+  /* ШАПКА */
+  .top-bar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 14px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(24,28,40,.9),rgba(12,14,20,.95));
+    border:1px solid var(--gold-dim);
+    box-shadow:0 12px 30px rgba(0,0,0,.6);
+  }
+  .brand{display:flex;flex-direction:column}
+  .brand-title{
+    font-size:16px;font-weight:900;letter-spacing:2px;
+    background:linear-gradient(90deg,#fff 0%,var(--gold) 55%,#b48a3e 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .brand-sub{font-size:9px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+  .brief-btn{
+    padding:7px 11px;border-radius:12px;border:1px solid var(--gold-dim);
+    background:linear-gradient(135deg,rgba(229,193,123,.16),rgba(180,138,62,.08));
+    color:var(--gold-bright);font-size:10px;font-weight:800;letter-spacing:.5px;
+    cursor:pointer;
+  }
+  .brief-btn:active{transform:scale(.96)}
+
+  /* ЦЕНТРАЛЬНАЯ 3D-СФЕРА МИКРОФОНА */
+  .mic-stage{
+    position:relative;padding:18px 14px 14px;border-radius:22px;
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid rgba(255,255,255,.07);
+    box-shadow:0 20px 50px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08);
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .orb-wrap{
+    position:relative;width:116px;height:116px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .orb-ring{
+    position:absolute;inset:0;border-radius:50%;
+    border:1.5px solid var(--gold-dim);
+    transition:.3s;
+  }
+  .orb-ring.r2{inset:-10px;border-color:rgba(229,193,123,.1)}
+  .listening .orb-ring{
+    border-color:var(--gold);
+    animation:pulseRing 1.4s infinite ease-out;
+  }
+  .listening .orb-ring.r2{animation-delay:.45s}
+  @keyframes pulseRing{
+    0%{transform:scale(.92);opacity:.9}
+    100%{transform:scale(1.32);opacity:0}
+  }
+  .mic-orb{
+    width:92px;height:92px;border-radius:50%;border:none;cursor:pointer;
+    background:radial-gradient(circle at 30% 25%,#3b3322 0%,#181920 58%,#090a0f 100%);
+    box-shadow:
+      0 10px 25px rgba(0,0,0,.9),
+      inset 0 2px 4px rgba(253,230,138,.4),
+      0 0 0 2px var(--gold-dim);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    color:var(--gold-bright);transition:.2s;z-index:2;
+  }
+  .mic-orb:active{transform:scale(.95)}
+  .listening .mic-orb{
+    background:radial-gradient(circle at 30% 25%,#b48a3e 0%,#5c4318 65%,#1c160b 100%);
+    box-shadow:0 0 32px rgba(229,193,123,.55),inset 0 2px 6px #fff;
+    color:#fff;
+  }
+  .mic-icon{font-size:28px;line-height:1}
+  .mic-label{font-size:8.5px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
+
+  .live-transcript{
+    width:100%;min-height:38px;padding:8px 12px;border-radius:12px;
+    background:rgba(6,7,10,.75);border:1px solid rgba(255,255,255,.06);
+    font-size:12px;color:#e2e8f0;text-align:center;line-height:1.35;
+  }
+  .live-transcript span{color:var(--gold);font-weight:700}
+
+  /* БЫСТРЫЙ РУЧНОЙ ВВОД / ПРАВКА */
+  .quick-row{display:flex;width:100%;gap:6px}
+  .quick-in{
+    flex:1;padding:9px 12px;border-radius:11px;
+    background:#090b10;border:1px solid rgba(255,255,255,.1);
+    color:#fff;font-size:12px;outline:none;user-select:text;
+  }
+  .quick-in::placeholder{color:#525d70}
+  .quick-add{
+    padding:0 14px;border-radius:11px;border:none;
+    background:linear-gradient(135deg,var(--gold),#b48a3e);
+    color:#090a0f;font-size:12px;font-weight:900;cursor:pointer;
+  }
+
+  /* ВКЛАДКИ КАТЕГОРИЙ */
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .tab{
+    padding:8px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.07);
+    background:var(--card);color:var(--muted);font-size:10px;font-weight:800;
+    letter-spacing:.6px;text-transform:uppercase;cursor:pointer;
+  }
+  .tab.active{
+    background:linear-gradient(135deg,rgba(229,193,123,.22),rgba(180,138,62,.1));
+    border-color:var(--gold);color:var(--gold-bright);
+  }
+    /* СПИСОК НАПОМИНАНИЙ */
+  .task-list{display:flex;flex-direction:column;gap:8px}
+  .task-card{
+    padding:12px 14px;border-radius:16px;
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid rgba(255,255,255,.07);
+    display:flex;flex-direction:column;gap:8px;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);
+    transition:.2s;
+  }
+  .task-card.urgent{border-color:rgba(229,193,123,.55);box-shadow:0 0 20px rgba(229,193,123,.14)}
+  .task-card.done{opacity:.48}
+  .task-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .task-time{
+    font-family:monospace;font-size:11.5px;font-weight:900;
+    color:var(--gold-bright);background:rgba(229,193,123,.12);
+    border:1px solid var(--gold-dim);padding:3px 8px;border-radius:8px;
+  }
+  .task-cat{font-size:9px;font-weight:800;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
+  .task-text{font-size:14px;font-weight:600;color:#f1f5f9;line-height:1.35}
+  .task-card.done .task-text{text-decoration:line-through;color:var(--muted)}
+  .task-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px solid rgba(255,255,255,.05)}
+  .act-btn{
+    padding:5px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.09);
+    background:rgba(255,255,255,.04);color:#cbd5e1;font-size:10px;font-weight:700;cursor:pointer;
+  }
+  .act-btn.ok{border-color:rgba(52,211,153,.4);color:var(--ok)}
+  .act-btn.del{border-color:rgba(251,113,133,.3);color:var(--danger);margin-left:auto}
+
+  /* МОДАЛЬНОЕ ОКНО СРАБОТАВШЕГО НАПОМИНАНИЯ */
+  .alarm-modal{
+    position:fixed;inset:0;background:rgba(3,4,7,.88);backdrop-filter:blur(10px);
+    display:none;align-items:center;justify-content:center;padding:16px;z-index:99;
+  }
+  .alarm-modal.show{display:flex}
+  .alarm-box{
+    width:100%;max-width:400px;padding:22px 18px;border-radius:24px;
+    background:linear-gradient(180deg,#1a1d2b 0%,#0b0d13 100%);
+    border:1.5px solid var(--gold);
+    box-shadow:0 0 50px rgba(229,193,123,.35);
+    text-align:center;display:flex;flex-direction:column;gap:14px;
+  }
+  .alarm-badge{
+    align-self:center;padding:4px 12px;border-radius:20px;
+    background:rgba(229,193,123,.16);color:var(--gold-bright);
+    font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;
+  }
+  .alarm-title{font-size:19px;font-weight:800;color:#fff;line-height:1.35}
+  .alarm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .al-btn{
+    padding:12px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.12);
+    background:#141824;color:#f1f5f9;font-size:11.5px;font-weight:800;cursor:pointer;
+  }
+  .al-btn.primary{
+    grid-column:span 2;border:none;
+    background:linear-gradient(135deg,var(--gold),#b48a3e);color:#090a0f;font-size:13px;
+  }
+  .empty{text-align:center;padding:26px 12px;color:var(--muted);font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-title">VOICE SECRETARY</div>
+      <div class="brand-sub">AI Audio Organizer PRO</div>
+    </div>
+    <button class="brief-btn" onclick="speakBriefing()">🔊 План дня</button>
+  </div>
+
+  <div class="mic-stage" id="micStage">
+    <div class="orb-wrap">
+      <div class="orb-ring"></div>
+      <div class="orb-ring r2"></div>
+      <button class="mic-orb" id="micBtn" onclick="toggleListen()">
+        <div class="mic-icon">🎙️</div>
+        <div class="mic-label" id="micLabel">Сказать</div>
+      </button>
+    </div>
+    <div class="live-transcript" id="transcript">
+      Нажми сферу и скажи:<br><span>«Завтра в 10:30 позвонить клиенту»</span> или <span>«Через 15 минут выключить плиту»</span>
+    </div>
+    <div class="quick-row">
+      <input class="quick-in" id="manualInput" placeholder="Или впиши: Сегодня в 19:00 встреча...">
+      <button class="quick-add" onclick="addFromInput()">+</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('active',this)">Активные</button>
+    <button class="tab" onclick="setTab('biz',this)">Бизнес</button>
+    <button class="tab" onclick="setTab('done',this)">Архив</button>
+  </div>
+
+  <div class="task-list" id="taskList"></div>
+</div>
+
+<div class="alarm-modal" id="alarmModal">
+  <div class="alarm-box">
+    <div class="alarm-badge">🔔 Голосовое напоминание</div>
+    <div class="alarm-title" id="alarmText">Позвонить клиенту</div>
+    <div class="alarm-grid">
+      <button class="al-btn primary" onclick="finishAlarm()">✅ Выполнено</button>
+      <button class="al-btn" onclick="snoozeAlarm(10)">⏰ +10 мин</button>
+      <button class="al-btn" onclick="snoozeAlarm(60)">⏰ +1 час</button>
+      <button class="al-btn" style="grid-column:span 2" onclick="repeatAlarmVoice()">🔊 Повторить голосом</button>
+    </div>
+  </div>
+</div>
+  <script>
+const STORAGE_KEY = 'voice_secretary_tasks_v1';
+let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let currentTab = 'active';
+let isListening = false;
+let activeAlarmId = null;
+let recognition = null;
+
+const transcriptEl = document.getElementById('transcript');
+const micStage = document.getElementById('micStage');
+const micLabel = document.getElementById('micLabel');
+
+function saveTasks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  renderTasks();
+}
+
+// Мягкий студийный гонг перед озвучкой
+function playChime() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t = ac.currentTime + idx * 0.11;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.18, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.7);
+    });
+  } catch (e) {}
+}
+
+// Голосовой диктор (Capacitor TTS + Web Speech API)
+async function speakText(text) {
+  const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
+  if (capTTS) {
+    try {
+      await capTTS.speak({
+        text: text,
+        lang: 'ru-RU',
+        rate: 1.0,
+        pitch: 1.0,
+        volume: 1.0
+      });
+      return;
+    } catch (e) {}
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ru-RU';
+    u.rate = 1.02;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// Умный парсер живой русской речи
+function parseVoiceCommand(raw) {
+  let text = raw.trim();
+  const now = new Date();
+  let target = new Date(now.getTime());
+  let clean = text;
+  let timeSet = false;
+  let daySet = false;
+
+  // 1. "Через X минут / часов / полчаса"
+  if (/через\s+полчаса/i.test(clean)) {
+    target = new Date(now.getTime() + 30 * 60000);
+    clean = clean.replace(/через\s+полчаса/i, '');
+    timeSet = true; daySet = true;
+  } else {
+    const relMin = clean.match(/через\s+(\d+|одну|две|три|четыре|пять|десять|пятнадцать|двадцать|тридцать|сорок|пятьдесят)\s*(минут[уы]?|мин)/i);
+    const relHour = clean.match(/через\s+(\d+|один|час|два|три|четыре|пять)\s*(час[аов]*)/i);
+    const wordMap = { 'один':1,'одну':1,'час':1,'два':2,'две':2,'три':3,'четыре':4,'пять':5,'десять':10,'пятнадцать':15,'двадцать':20,'тридцать':30,'сорок':40,'пятьдесят':50 };
+
+    if (relMin) {
+      const m = parseInt(relMin[1], 10) || wordMap[relMin[1].toLowerCase()] || 10;
+      target = new Date(now.getTime() + m * 60000);
+      clean = clean.replace(relMin[0], '');
+      timeSet = true; daySet = true;
+    } else if (relHour) {
+      const h = parseInt(relHour[1], 10) || wordMap[relHour[1].toLowerCase()] || 1;
+      target = new Date(now.getTime() + h * 3600000);
+      clean = clean.replace(relHour[0], '');
+      timeSet = true; daySet = true;
+    }
+  }
+
+  // 2. День недели / Завтра / Послезавтра / Сегодня
+  if (!daySet) {
+    if (/послезавтра/i.test(clean)) {
+      target.setDate(now.getDate() + 2);
+      clean = clean.replace(/послезавтра/i, '');
+      daySet = true;
+    } else if (/завтра/i.test(clean)) {
+      target.setDate(now.getDate() + 1);
+      clean = clean.replace(/завтра/i, '');
+      daySet = true;
+    } else if (/сегодня/i.test(clean)) {
+      clean = clean.replace(/сегодня/i, '');
+      daySet = true;
+    } else {
+      const days = [
+        { re: /в\s+воскресенье/i, d: 0 },
+        { re: /в\s+понедельник/i, d: 1 },
+        { re: /во?\s+вторник/i, d: 2 },
+        { re: /в\s+среду/i, d: 3 },
+        { re: /в\s+четверг/i, d: 4 },
+        { re: /в\s+пятницу/i, d: 5 },
+        { re: /в\s+субботу/i, d: 6 }
+      ];
+      for (const item of days) {
+        if (item.re.test(clean)) {
+          let diff = (item.d - now.getDay() + 7) % 7;
+          if (diff === 0) diff = 7;
+          target.setDate(now.getDate() + diff);
+          clean = clean.replace(item.re, '');
+          daySet = true;
+          break;
+        }
+      }
+    }
+  }
+
+  // 3. Точное время: "в 14:30", "в 10 15", "в 9 утра", "в 7 вечера"
+  if (!timeSet) {
+    const timeMatch = clean.match(/(?:в|на)\s*(\d{1,2})[:.\s-](\d{2})/i) || clean.match(/(?:в|на)\s*(\d{1,2})(?:\s*(утра|дня|вечера|ночи|час[аов]*))?/i);
+    if (timeMatch) {
+      let hh = parseInt(timeMatch[1], 10);
+      let mm = timeMatch[2] && /^\d{2}$/.test(timeMatch[2]) ? parseInt(timeMatch[2], 10) : 0;
+      const part = (timeMatch[3] || timeMatch[2] || '').toLowerCase();
+
+      if ((part === 'вечера' || part === 'дня') && hh < 12) hh += 12;
+      if (part === 'ночи' && hh === 12) hh = 0;
+
+      if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+        target.setHours(hh, mm, 0, 0);
+        if (!daySet && target.getTime() <= now.getTime()) {
+          target.setDate(target.getDate() + 1);
+        }
+        clean = clean.replace(timeMatch[0], '');
+        timeSet = true;
+      }
+    }
+  }
+
+  // Если время вообще не назвали — ставим через 1 час
+  if (!timeSet) {
+    if (daySet) {
+      target.setHours(10, 0, 0, 0);
+    } else {
+      target = new Date(now.getTime() + 3600000);
+    }
+  }
+
+  clean = clean.replace(/^[\s,.-]+|[\s,.-]+$/g, '').replace(/\s{2,}/g, ' ');
+  if (!clean) clean = text;
+  clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+
+  const isBiz = /(клиент|оплат|счёт|счет|договор|звонок|позвонить|встреч|отгруз|поставщик|заказ|созвон|офис|банк|налог|отчёт|отчет)/i.test(clean);
+
+  return {
+    id: Date.now(),
+    text: clean,
+    time: target.getTime(),
+    cat: isBiz ? 'biz' : 'personal',
+    done: false
+  };
+}
+
+  // Системное фоновое уведомление Android (работает даже при закрытом экране)
+async function scheduleNativeAlarm(task) {
+  const ln = window.Capacitor?.Plugins?.LocalNotifications;
+  if (!ln) return;
+  try {
+    await ln.requestPermissions();
+    await ln.schedule({
+      notifications: [{
+        id: Math.floor(task.id % 2000000000),
+        title: '🔔 Напоминание',
+        body: task.text,
+        schedule: { at: new Date(task.time), allowWhileIdle: true },
+        sound: 'default'
+      }]
+    });
+  } catch (e) {}
+}
+
+async function cancelNativeAlarm(taskId) {
+  const ln = window.Capacitor?.Plugins?.LocalNotifications;
+  if (!ln) return;
+  try {
+    await ln.cancel({ notifications: [{ id: Math.floor(taskId % 2000000000) }] });
+  } catch (e) {}
+}
+
+function createTaskFromPhrase(phrase) {
+  if (!phrase || !phrase.trim()) return;
+  const task = parseVoiceCommand(phrase);
+  tasks.push(task);
+  tasks.sort((a, b) => a.time - b.time);
+  saveTasks();
+  scheduleNativeAlarm(task);
+
+  const timeStr = formatTaskTime(task.time);
+  transcriptEl.innerHTML = `✅ Записал на <span>${timeStr}</span>:<br>«${task.text}»`;
+  speakText(`Записала. Напомню ${timeStr}: ${task.text}`);
+}
+
+function addFromInput() {
+  const inp = document.getElementById('manualInput');
+  if (!inp.value.trim()) return;
+  createTaskFromPhrase(inp.value);
+  inp.value = '';
+}
+
+document.getElementById('manualInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addFromInput();
+});
+
+// Голосовой ввод (Capacitor SpeechRecognition + Web Speech API)
+async function toggleListen() {
+  if (isListening) {
+    stopListeningUI();
+    return;
+  }
+
+  const capSR = window.Capacitor?.Plugins?.SpeechRecognition;
+  if (capSR) {
+    try {
+      const perm = await capSR.requestPermissions();
+      if (perm.speechRecognition !== 'granted') {
+        transcriptEl.textContent = 'Дай разрешение на микрофон в настройках телефона';
+        return;
+      }
+      startListeningUI();
+      const res = await capSR.start({
+        language: 'ru-RU',
+        maxResults: 1,
+        prompt: 'Говорите задачу и время...',
+        partialResults: false,
+        popup: false
+      });
+      stopListeningUI();
+      const spoken = res.matches && res.matches[0];
+      if (spoken) createTaskFromPhrase(spoken);
+      else transcriptEl.textContent = 'Не расслышала, попробуй ещё раз';
+      return;
+    } catch (e) {
+      stopListeningUI();
+    }
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    transcriptEl.textContent = 'Голосовой ввод не поддерживается — используй строку ввода ниже';
+    return;
+  }
+
+  recognition = new SR();
+  recognition.lang = 'ru-RU';
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  let finalTranscript = '';
+  startListeningUI();
+
+  recognition.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    transcriptEl.innerHTML = `🎙️ <span>${finalTranscript || interim}</span>`;
+  };
+
+  recognition.onerror = () => {
+    stopListeningUI();
+    transcriptEl.textContent = 'Ошибка микрофона — проверь разрешение';
+  };
+
+  recognition.onend = () => {
+    stopListeningUI();
+    if (finalTranscript.trim()) createTaskFromPhrase(finalTranscript);
+  };
+
+  recognition.start();
+}
+
+function startListeningUI() {
+  isListening = true;
+  micStage.classList.add('listening');
+  micLabel.textContent = 'Слушаю...';
+  transcriptEl.innerHTML = '🎙️ <span>Говори задачу и время...</span>';
+}
+
+function stopListeningUI() {
+  isListening = false;
+  micStage.classList.remove('listening');
+  micLabel.textContent = 'Сказать';
+  try { if (recognition) recognition.stop(); } catch (e) {}
+}
+
+function formatTaskTime(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const isToday = d.toDateString() === now.toDateString();
+  const tom = new Date(now); tom.setDate(now.getDate() + 1);
+  const isTom = d.toDateString() === tom.toDateString();
+
+  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  if (isToday) return 'Сегодня, ' + hm;
+  if (isTom) return 'Завтра, ' + hm;
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + hm;
+}
+
+function setTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderTasks();
+}
+
+function renderTasks() {
+  const listEl = document.getElementById('taskList');
+  const now = Date.now();
+  let filtered = tasks.filter(t => {
+    if (currentTab === 'done') return t.done;
+    if (currentTab === 'biz') return !t.done && t.cat === 'biz';
+    return !t.done;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty">Список пуст.<br>Нажми на золотую сферу и продиктуй задачу.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(t => {
+    const isUrgent = !t.done && (t.time - now < 15 * 60000);
+    return `
+      <div class="task-card ${isUrgent ? 'urgent' : ''} ${t.done ? 'done' : ''}">
+        <div class="task-top">
+          <div class="task-time">${formatTaskTime(t.time)}</div>
+          <div class="task-cat">${t.cat === 'biz' ? '💼 Бизнес' : '🏠 Личное'}</div>
+        </div>
+        <div class="task-text">${t.text}</div>
+        <div class="task-actions">
+          ${!t.done ? `<button class="act-btn ok" onclick="completeTask(${t.id})">✅ Готово</button>` : ''}
+          ${!t.done ? `<button class="act-btn" onclick="snoozeTask(${t.id}, 15)">+15 мин</button>` : ''}
+          ${!t.done ? `<button class="act-btn" onclick="snoozeTask(${t.id}, 60)">+1 час</button>` : ''}
+          <button class="act-btn" onclick="speakText('${t.text.replace(/'/g, '')}')">🔊</button>
+          <button class="act-btn del" onclick="deleteTask(${t.id})">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function completeTask(id) {
+  const t = tasks.find(x => x.id === id);
+  if (t) { t.done = true; cancelNativeAlarm(id); saveTasks(); }
+}
+
+function snoozeTask(id, mins) {
+  const t = tasks.find(x => x.id === id);
+  if (t) {
+    t.time = Math.max(Date.now(), t.time) + mins * 60000;
+    t.done = false;
+    tasks.sort((a, b) => a.time - b.time);
+    saveTasks();
+    scheduleNativeAlarm(t);
+  }
+}
+
+function deleteTask(id) {
+  cancelNativeAlarm(id);
+  tasks = tasks.filter(x => x.id !== id);
+  saveTasks();
+}
+
+// Проверка наступления времени напоминания каждую секунду
+setInterval(() => {
+  if (activeAlarmId) return;
+  const now = Date.now();
+  const due = tasks.find(t => !t.done && t.time <= now);
+  if (due) triggerAlarm(due);
+}, 1000);
+
+function triggerAlarm(task) {
+  activeAlarmId = task.id;
+  document.getElementById('alarmText').textContent = task.text;
+  document.getElementById('alarmModal').classList.add('show');
+  playChime();
+  setTimeout(() => speakText('Напоминание! ' + task.text), 650);
+}
+
+function repeatAlarmVoice() {
+  const t = tasks.find(x => x.id === activeAlarmId);
+  if (t) { playChime(); setTimeout(() => speakText('Напоминание! ' + t.text), 650); }
+}
+
+function finishAlarm() {
+  if (activeAlarmId) completeTask(activeAlarmId);
+  activeAlarmId = null;
+  document.getElementById('alarmModal').classList.remove('show');
+}
+
+function snoozeAlarm(mins) {
+  if (activeAlarmId) snoozeTask(activeAlarmId, mins);
+  activeAlarmId = null;
+  document.getElementById('alarmModal').classList.remove('show');
+}
+
+function speakBriefing() {
+  const active = tasks.filter(t => !t.done);
+  if (!active.length) {
+    speakText('На ближайшее время задач нет. Всё чисто.');
+    return;
+  }
+  const summary = active.slice(0, 5).map(t => `${formatTaskTime(t.time)}: ${t.text}`).join('. ');
+  speakText(`Ваш план задач. Всего активных: ${active.length}. ${summary}`);
+}
+
+renderTasks();
+</script>
+</body>
+</html>
