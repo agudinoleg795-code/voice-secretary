@@ -142,8 +142,7 @@
     0% { transform: scale(.92); opacity: .9; }
     100% { transform: scale(1.35); opacity: 0; }
   }
-
-  .mic-orb {
+    .mic-orb {
     width: 88px;
     height: 88px;
     border-radius: 50%;
@@ -233,7 +232,8 @@
     font-weight: 800;
     cursor: pointer;
   }
-    .tabs {
+
+  .tabs {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 5px;
@@ -280,8 +280,7 @@
     font-weight: 800;
     margin-top: 2px;
   }
-
-  .task-list {
+    .task-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -510,7 +509,7 @@
     </div>
   </div>
 </div>
-      <script>
+<script>
 const STORAGE_KEY = 'voice_secretary_tasks_v2';
 const NOTES_KEY = 'voice_secretary_notes_v2';
 const FIN_KEY = 'voice_secretary_fin_v2';
@@ -613,25 +612,30 @@ function normalizeSpokenNumbers(str) {
   s = s.replace(/\b([01]?[0-9]|2[0-3])\.([0-5][0-9])\b/g, '$1:$2');
   return s;
 }
-
-// 1. Универсальная обработка системных команд (поиск внутри соцсетей, музыка, плеер, любые приложения, звонки, калькулятор)
+  // 1. Универсальная обработка системных команд
 function handleSystemOrUtilityCommand(raw) {
   const low = raw.toLowerCase().trim();
   const sys = window.AndroidSystem;
 
-  // Умный поиск внутри ВК (например: «зайди в ВК в группу ...» или «найди в ВК ...»)
-  const vkSearchMatch = low.match(/(?:вк|вконтакте|контакте).*(?:группу|паблик|сообщество|найди|поищи|поиск|страницу)\s+(.+)/i)
-                     || low.match(/(?:найди|поищи|открой)\s+(?:в\s+вк|вконтакте)\s+(.+)/i);
+  // Поиск внутри ВК (любой порядок слов: «в группу ВК ...», «в ВК в группу ...», «найди в ВК ...»)
+  const vkSearchMatch = low.match(/(?:вк|вконтакте|контакте).*?(?:группу|паблик|сообщество|найди|поищи|поиск|страницу)\s+(.+)/i)
+                     || low.match(/(?:группу|паблик|сообщество)\s+(?:в\s+)?(?:вк|вконтакте|контакте)\s+(.+)/i)
+                     || low.match(/(?:найди|поищи|открой)\s+(?:в\s+)?(?:вк|вконтакте)\s+(.+)/i);
   if (vkSearchMatch && vkSearchMatch[1]) {
-    const q = encodeURIComponent(vkSearchMatch[1].trim());
-    if (sys && sys.openUrl) sys.openUrl(`https://vk.com{q}&c%5Bsection%5D=communities`);
-    transcriptEl.innerHTML = `🔎 Ищу в ВК: <span>${vkSearchMatch[1].trim()}</span>`;
-    speakText(`Ищу в ВКонтакте ${vkSearchMatch[1].trim()}`);
+    const queryRaw = vkSearchMatch[1].trim();
+    const q = encodeURIComponent(queryRaw);
+    const vkUrl = `vk://https://vk.com{q}&c%5Bsection%5D=communities`;
+    const webUrl = `https://vk.com{q}&c%5Bsection%5D=communities`;
+    if (sys && sys.openUrl) {
+      if (!sys.openUrl(vkUrl)) sys.openUrl(webUrl);
+    }
+    transcriptEl.innerHTML = `🔎 Ищу в ВК: <span>${queryRaw}</span>`;
+    speakText(`Ищу в ВКонтакте ${queryRaw}`);
     return true;
   }
 
-  // Умный поиск в YouTube
-  const ytSearchMatch = low.match(/(?:ютуб|youtube|ютьюб).*(?:найди|поищи|включи|покажи)\s+(.+)/i)
+  // Поиск в YouTube
+  const ytSearchMatch = low.match(/(?:ютуб|youtube|ютьюб).*?(?:найди|поищи|включи|покажи)\s+(.+)/i)
                      || low.match(/(?:найди|поищи|включи)\s+(?:на\s+ютубе|в\s+ютубе|на\s+youtube)\s+(.+)/i);
   if (ytSearchMatch && ytSearchMatch[1]) {
     const q = encodeURIComponent(ytSearchMatch[1].trim());
@@ -641,7 +645,7 @@ function handleSystemOrUtilityCommand(raw) {
     return true;
   }
 
-  // Поиск в интернете / браузере
+  // Поиск в интернете
   const webSearchMatch = low.match(/(?:найди|поищи|загугли|погугли)\s+(?:в\s+интернете|в\s+сети|в\s+браузере|в\s+яндексе|в\s+гугле)?\s*(.+)/i);
   if (webSearchMatch && webSearchMatch[1] && !/(?:музыку|трек|песню)/i.test(webSearchMatch[1])) {
     const q = encodeURIComponent(webSearchMatch[1].trim());
@@ -651,8 +655,8 @@ function handleSystemOrUtilityCommand(raw) {
     return true;
   }
 
-  // Управление музыкой и плеером (понимает «зайди в плеер включи музыку» и просто «включи музыку»)
-  if (/(?:включи|вруби|запусти|поставь|воспроизведи|играй|продолжи|возобнови)\s*(?:музыку|музон|трек|песню|плейлист)|(?:зайди|открой).*(?:плеер).*(?:музыку|играй|включи)/i.test(low)) {
+  // Управление музыкой (если не указано конкретное название плеера)
+  if (/^(?:включи|вруби|запусти|поставь|воспроизведи|играй|продолжи|возобнови)\s*(?:музыку|музон|трек|песню|плейлист)$|(?:зайди|открой)\s+(?:в\s+)?(?:плеер|музыку)$/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('play');
     transcriptEl.innerHTML = '▶️ <span>Открываю плеер и включаю музыку</span>';
     speakText('Включаю музыку');
@@ -680,10 +684,13 @@ function handleSystemOrUtilityCommand(raw) {
     return true;
   }
 
-  // Универсальный запуск ЛЮБОГО приложения на телефоне пользователя
+  // Универсальный запуск ЛЮБОГО приложения (включая «зайди в плеер киловат» -> ищет «киловат»)
   const appMatch = low.match(/(?:открой|запусти|зайди\s*в|зайти\s*в|перейди\s*в|загляни\s*в|включи|вруби|покажи)\s+(.+)/i);
   if (appMatch) {
-    const appName = appMatch[1].trim();
+    let appName = appMatch[1].trim()
+      .replace(/^(?:приложение|программу|прогу|игру|плеер)\s+/i, '')
+      .trim();
+
     const apps = [
       { keys: ['телеграм', 'телегу', 'telegram', 'тг'], pkgs: ['org.telegram.messenger', 'org.telegram.messenger.web'], title: 'Telegram' },
       { keys: ['ватсап', 'ватсапп', 'whatsapp', 'вотсап'], pkgs: ['com.whatsapp', 'com.whatsapp.w4b'], title: 'WhatsApp' },
@@ -692,7 +699,6 @@ function handleSystemOrUtilityCommand(raw) {
       { keys: ['вк музыку', 'музыку вк'], pkgs: ['com.vk.music', 'com.uma.musicvk'], title: 'VK Музыку' },
       { keys: ['вконтакте', 'вк', 'контакт'], pkgs: ['com.vkontakte.android', 'com.vtosters.android'], title: 'ВКонтакте' },
       { keys: ['спотифай', 'spotify'], pkgs: ['com.spotify.music'], title: 'Spotify' },
-      { keys: ['плеер', 'музыку', 'музон'], pkgs: ['com.kilowatt.player', 'com.aimp.player', 'ru.yandex.music', 'com.vk.music'], title: 'Плеер' },
       { keys: ['навигатор', 'яндекс навигатор'], pkgs: ['ru.yandex.yandexnavi', 'ru.yandex.yandexmaps'], title: 'Навигатор' },
       { keys: ['карты', 'яндекс карты', 'гугл карты'], pkgs: ['ru.yandex.yandexmaps', 'com.google.android.apps.maps'], title: 'Карты' },
       { keys: ['камеру', 'камера'], pkgs: ['com.android.camera', 'com.android.camera2', 'com.sec.android.app.camera'], title: 'Камеру' },
@@ -716,14 +722,13 @@ function handleSystemOrUtilityCommand(raw) {
       }
     }
 
-    if (sys && sys.launchAppByName && sys.launchAppByName(appName)) {
+    if (appName && sys && sys.launchAppByName && sys.launchAppByName(appName)) {
       transcriptEl.innerHTML = `🚀 Открываю <span>${appName}</span>`;
       speakText(`Открываю ${appName}`);
       return true;
     }
   }
-
-          // Звонок по номеру
+    // Звонок по номеру
   const callMatch = low.match(/(?:позвони|набери)\s+([\d\s\-()+]{5,})/i);
   if (callMatch) {
     const phone = callMatch[1].replace(/[^\d+]/g, '');
@@ -769,10 +774,9 @@ function processSmartPhrase(raw) {
   const text = raw.trim();
   if (!text) return;
 
-  // Сначала проверяем системные команды и калькулятор
   if (handleSystemOrUtilityCommand(text)) return;
 
-  // Проверка на Финансы ("расход 1500 бензин", "потратил 500 кофе", "доход 25000 концерт")
+  // Финансы
   const finMatch = text.match(/^(?:запиши\s+)?(расход|потратил|трата|доход|получил|приход|заработал)\s+(\d+(?:[.,]\d+)?)\s*(.*)$/i);
   if (finMatch) {
     const isIncome = /доход|получил|приход|заработал/i.test(finMatch[1]);
@@ -794,7 +798,7 @@ function processSmartPhrase(raw) {
     return;
   }
 
-  // Явная заметка ("заметка ...", "идея ...", "запиши мысль ...")
+  // Явная заметка
   const explicitNote = text.match(/^(?:заметка|идея|запиши|записать|запиши\s+мысль)[:\s,\-]+(.+)$/i);
   if (explicitNote) {
     const noteText = explicitNote[1].trim();
@@ -802,10 +806,8 @@ function processSmartPhrase(raw) {
     return;
   }
 
-  // Разбор времени и даты для Напоминания
   const parsed = parseVoiceCommand(text);
 
-  // Если время не называли вообще и это не команда "напомни" — сохраняем как Заметку!
   if (!parsed.hasExplicitTime && !/^(?:напомни|будильник|поставь\s+напоминание)/i.test(text)) {
     saveNoteItem(parsed.text);
     return;
@@ -833,9 +835,8 @@ function saveNoteItem(rawNote) {
   setTab('notes', document.querySelectorAll('.tab')[1]);
   transcriptEl.innerHTML = `📝 Сохранила заметку:<br><span>${cleanNote}</span>`;
   speakText('Записала в заметки: ' + cleanNote);
-}
-
-function parseVoiceCommand(raw) {
+  }
+  function parseVoiceCommand(raw) {
   let text = raw.trim();
   const now = new Date();
   let target = new Date(now.getTime());
@@ -845,7 +846,6 @@ function parseVoiceCommand(raw) {
   let repeat = null;
   let repeatLabel = '';
 
-  // Повторяющиеся задачи ("каждый день", "каждый понедельник")
   if (/каждый\s+день|ежедневно/i.test(clean)) {
     repeat = 'daily';
     repeatLabel = 'каждый день';
@@ -881,7 +881,8 @@ function parseVoiceCommand(raw) {
     'семнадцать': 17, 'восемнадцать': 18, 'девятнадцать': 19,
     'двадцать': 20, 'тридцать': 30, 'сорок': 40, 'пятьдесят': 50
   };
-          if (/через\s+полтора\s+часа/i.test(clean)) {
+
+  if (/через\s+полтора\s+часа/i.test(clean)) {
     target = new Date(now.getTime() + 90 * 60000);
     clean = clean.replace(/через\s+полтора\s+часа/i, '');
     timeSet = true; daySet = true;
@@ -1011,142 +1012,8 @@ function parseVoiceCommand(raw) {
       done: false
     }
   };
-}
-
-async function initNativeNotifications() {
-  const ln = window.Capacitor?.Plugins?.LocalNotifications;
-  if (!ln) return;
-  try {
-    await ln.requestPermissions();
-    if (ln.createChannel) {
-      await ln.createChannel({
-        id: 'voice_secretary_alarm',
-        name: 'Напоминания Voice Secretary',
-        description: 'Громкие голосовые напоминания',
-        importance: 5,
-        visibility: 1,
-        vibration: true
-      });
-    }
-    ln.addListener('localNotificationActionPerformed', (event) => {
-      const taskId = event?.notification?.extra?.taskId;
-      const found = tasks.find(t => t.id === taskId);
-      if (found) triggerAlarm(found);
-    });
-  } catch (e) {}
-}
-
-async function scheduleNativeAlarm(task) {
-  const ln = window.Capacitor?.Plugins?.LocalNotifications;
-  if (!ln) return;
-  try {
-    await ln.requestPermissions();
-    await ln.schedule({
-      notifications: [{
-        id: Math.floor(task.id % 2000000000),
-        title: '🔔 Напоминание',
-        body: task.text,
-        channelId: 'voice_secretary_alarm',
-        schedule: { at: new Date(task.time), allowWhileIdle: true },
-        extra: { taskId: task.id }
-      }]
-    });
-  } catch (e) {}
-}
-
-async function cancelNativeAlarm(taskId) {
-  const ln = window.Capacitor?.Plugins?.LocalNotifications;
-  if (!ln) return;
-  try {
-    await ln.cancel({ notifications: [{ id: Math.floor(taskId % 2000000000) }] });
-  } catch (e) {}
-}
-
-function addFromInput() {
-  unlockAudio();
-  const inp = document.getElementById('manualInput');
-  if (!inp.value.trim()) return;
-  processSmartPhrase(inp.value);
-  inp.value = '';
-}
-
-document.getElementById('manualInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') addFromInput();
-});
-
-async function toggleListen() {
-  unlockAudio();
-  if (isListening) {
-    stopListeningUI();
-    return;
   }
-
-  const capSR = window.Capacitor?.Plugins?.SpeechRecognition;
-  if (capSR) {
-    try {
-      const perm = await capSR.requestPermissions();
-      if (perm.speechRecognition !== 'granted') {
-        transcriptEl.textContent = 'Дай разрешение на микрофон в настройках телефона';
-        return;
-      }
-      startListeningUI();
-      const res = await capSR.start({
-        language: 'ru-RU',
-        maxResults: 1,
-        prompt: 'Говорите задачу, заметку или команду...',
-        partialResults: false,
-        popup: true
-      });
-      stopListeningUI();
-      const list = Array.isArray(res?.matches) ? res.matches : (Array.isArray(res) ? res : []);
-      const spoken = typeof list[0] === 'string' ? list[0].trim() : '';
-      if (spoken && spoken.toLowerCase() !== 'undefined') {
-        processSmartPhrase(spoken);
-      } else {
-        transcriptEl.textContent = 'Не расслышала, нажми и скажи ещё раз';
-      }
-      return;
-    } catch (e) {
-      stopListeningUI();
-      transcriptEl.textContent = 'Голосовой ввод отменён';
-      return;
-    }
-  }
-
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    transcriptEl.textContent = 'Используй строку ввода ниже';
-    return;
-  }
-
-  recognition = new SR();
-  recognition.lang = 'ru-RU';
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-
-  let finalTranscript = '';
-  startListeningUI();
-
-  recognition.onresult = e => {
-    let interim = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript;
-      else interim += e.results[i][0].transcript;
-    }
-    transcriptEl.innerHTML = `<span>${finalTranscript || interim}</span>`;
-  };
-
-  recognition.onerror = () => { stopListeningUI(); };
-  recognition.onend = () => {
-    stopListeningUI();
-    const cleanFinal = (finalTranscript || '').trim();
-    if (cleanFinal && cleanFinal.toLowerCase() !== 'undefined') {
-      processSmartPhrase(cleanFinal);
-    }
-  };
-  recognition.start();
-        }
-        function startListeningUI() {
+  function startListeningUI() {
   isListening = true;
   micStage.classList.add('listening');
   micLabel.textContent = 'Слушаю...';
@@ -1267,9 +1134,8 @@ function renderAll() {
       </div>
     </div>`;
   }).join('');
-}
-
-function completeTask(id) {
+  }
+  function completeTask(id) {
   const t = tasks.find(x => x.id === id);
   if (!t) return;
   if (t.repeat === 'daily') {
