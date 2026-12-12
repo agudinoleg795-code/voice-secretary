@@ -666,7 +666,8 @@ async function scheduleReminder(text, low) {
             // 5. Финансы (если есть траты, суммы, "расход", "потратил", "купил ... за 500")
       const moneyMatch = low.match(/(?:расход|потратил|трата|оплатил|купил).*?(\d+(?:[.,]\d+)?)/) ||
                          low.match(/(\d+(?:[.,]\d+)?)\s*(?:руб|р\b|₽)/);
-      if (moneyMatch || low.startsWith('расход ') || low.startsWith('потратил ')) {
+          if (!low.startsWith('напомни') && !low.startsWith('задача') && (moneyMatch || low.startsWith('расход ') || low.startsWith('потратил ') || low.startsWith('купил '))) {
+      
         const numMatch = text.match(/(\d+(?:[.,]\d+)?)/);
         const amount = numMatch ? parseFloat(numMatch[1].replace(',', '.')) : 0;
         items.unshift({
