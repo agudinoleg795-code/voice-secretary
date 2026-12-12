@@ -352,41 +352,66 @@
       return false;
     }
 
-    async function scheduleReminder(text, low) {
+     async function initNotifications() {
       const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (!LN) return;
       try {
         await LN.requestPermissions();
+        await LN.createChannel({
+          id: 'secretary_alarm',
+          name: 'Напоминания секретаря',
+          description: 'Звуковые напоминания о задачах',
+          importance: 5,
+          visibility: 1,
+          vibration: true
+        });
+      } catch (e) {}
+    }
+
+    async function scheduleReminder(text, low) {
+      const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (!LN) return null;
+      try {
+        await initNotifications();
         let targetDate = null;
 
-        const relMatch = low.match(/через\s+(\d+)\s*(минут|мин|час)/);
+        // "через 5 минут" / "через 1 минуту" / "через 2 часа"
+        const relMatch = low.match(/через\s+(\d+)\s*(минут\w*|мин|час\w*)/);
         if (relMatch) {
           const val = parseInt(relMatch[1], 10);
           const isHour = relMatch[2].startsWith('час');
           targetDate = new Date(Date.now() + val * (isHour ? 3600000 : 60000));
         }
 
-        const timeMatch = low.match(/\bв\s*(\d{1,2})[:.](\d{2})\b/);
+        // "в 19:00" / "в 19.30" / "в 19 00" / "в 19 часов"
+        const timeMatch = low.match(/\bв\s*(\d{1,2})(?:[:.\s](\d{2})|\s*час)/);
         if (!targetDate && timeMatch) {
-          const now = new Date();
-          targetDate = new Date();
-          targetDate.setHours(parseInt(timeMatch[1], 10), parseInt(timeMatch[2], 10), 0, 0);
-          if (low.includes('завтра') || targetDate <= now) {
-            targetDate.setDate(targetDate.getDate() + 1);
+          const hrs = parseInt(timeMatch[1], 10);
+          const mins = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
+          if (hrs >= 0 && hrs <= 23 && mins >= 0 && mins <= 59) {
+            const now = new Date();
+            targetDate = new Date();
+            targetDate.setHours(hrs, mins, 0, 0);
+            if (low.includes('завтра') || targetDate <= now) {
+              targetDate.setDate(targetDate.getDate() + 1);
+            }
           }
         }
 
         if (targetDate) {
           await LN.schedule({
             notifications: [{
-              title: 'Voice Secretary — Напоминание',
+              title: '⏰ Voice Secretary — Напоминание',
               body: text,
               id: Math.floor(Date.now() % 1000000),
+              channelId: 'secretary_alarm',
               schedule: { at: targetDate, allowWhileIdle: true }
             }]
           });
+          return targetDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
         }
       } catch (e) {}
+      return null;
     }
 
     async function handleCommand(rawText) {
@@ -394,34 +419,63 @@
       if (!text) return;
       const low = text.toLowerCase();
 
-      // 1. Музыка / Плеер (перебирает установленные плееры на телефоне)
+      // 1. Музыка / Плеер
       if (low.includes('музык') || low.includes('плеер') || low.includes('трек') || low.includes('песн') || low.includes('плей')) {
         setStatus('Запускаю плеер...');
         speak('Запускаю музыкальный плеер');
         const ok = await launchPackages([
-          'com.miui.player',
-          'com.sec.android.app.music',
-          'ru.yandex.music',
-          'com.google.android.apps.youtube.music',
-          'com.spotify.music',
-          'com.vkontakte.android'
+          'com.miui.player', 'com.sec.android.app.music', 'ru.yandex.music',
+          'com.google.android.apps.youtube.music', 'com.spotify.music', 'com.vkontakte.android'
         ], null);
-        if (!ok) {
-          setStatus('Плеер не найден на телефоне');
-          speak('Не нашёл установленный плеер на телефоне');
-        }
+        if (!ok) { setStatus('Плеер не найден'); speak('Не нашёл плеер на телефоне'); }
         return;
       }
 
-      // 2. ВКонтакте
+      // 2. Галерея / Фото / Камера / Часы / Будильник / Калькулятор / Календарь / Настройки
+      if (low.includes('галере') || low.includes('фотк') || low.includes('фотографи')) {
+        setStatus('Открываю Галерею...');
+        speak('Открываю галерею');
+        await launchPackages(['com.miui.gallery', 'com.sec.android.gallery3d', 'com.google.android.apps.photos'], 'https://google.com');
+        return;
+      }
+      if (low.includes('камер')) {
+        setStatus('Открываю Камеру...');
+        speak('Открываю камеру');
+        await launchPackages(['com.android.camera', 'com.sec.android.app.camera'], null);
+        return;
+      }
+      if (low.includes('будильник') || low.includes('часы') || low.includes('таймер')) {
+        setStatus('Открываю Часы...');
+        speak('Открываю часы и будильник');
+        await launchPackages(['com.android.deskclock', 'com.sec.android.app.clockpackage', 'com.google.android.deskclock'], null);
+        return;
+      }
+      if (low.includes('калькулятор') || low.includes('посчитай')) {
+        setStatus('Открываю Калькулятор...');
+        speak('Открываю калькулятор');
+        await launchPackages(['com.miui.calculator', 'com.sec.android.app.popupcalculator', 'com.google.android.calculator'], null);
+        return;
+      }
+      if (low.includes('календар')) {
+        setStatus('Открываю Календарь...');
+        speak('Открываю календарь');
+        await launchPackages(['com.google.android.calendar'], 'https://google.com');
+        return;
+      }
+      if (low.includes('настройк')) {
+        setStatus('Открываю Настройки...');
+        speak('Открываю настройки');
+        await launchPackages(['com.android.settings'], null);
+        return;
+      }
+
+      // 3. Соцсети и мессенджеры (ВК, Телеграм, Ватсап, Ютуб, Навигатор)
       if (low.includes('вк') || low.includes('вконтакте') || low.includes('vk')) {
         setStatus('Открываю ВКонтакте...');
         speak('Открываю ВКонтакте');
         await launchPackages(['com.vkontakte.android'], 'https://vk.com');
         return;
       }
-
-      // 3. Телеграм / Ватсап
       if (low.includes('телеграм') || low.includes('тг') || low.includes('telegram')) {
         setStatus('Открываю Телеграм...');
         speak('Открываю Телеграм');
@@ -434,8 +488,6 @@
         await launchPackages(['com.whatsapp'], 'https://wa.me');
         return;
       }
-
-      // 4. Навигатор / Карты / Ютуб / Настройки
       if (low.includes('навигатор') || low.includes('карты') || low.includes('маршрут')) {
         setStatus('Открываю Навигатор...');
         speak('Открываю навигатор');
@@ -448,26 +500,16 @@
         await launchPackages(['com.google.android.youtube'], 'https://youtube.com');
         return;
       }
-      if (low.includes('настройк')) {
-        setStatus('Открываю Настройки...');
-        speak('Открываю настройки');
-        await launchPackages(['com.android.settings'], null);
-        return;
-      }
 
-      // 5. Поиск в интернете
+      // 4. Поиск и Звонки
       if (low.startsWith('найди ') || low.startsWith('погугли ') || low.startsWith('поиск ')) {
         const query = text.replace(/^(найди|погугли|поиск)\s+/i, '');
         setStatus('Ищу: ' + query);
         speak('Ищу в интернете');
-                        const url = ['https://yandex.ru', 'search/?text='].join('/') + encodeURIComponent(query);
+        const url = ['https://yandex.ru', 'search/?text='].join('/') + encodeURIComponent(query);
         await openExternal(url);
-      
-      
         return;
       }
-
-      // 6. Телефон / Звонок
       if (low.startsWith('позвони') || low.includes('набери номер')) {
         setStatus('Открываю телефон...');
         speak('Открываю набор номера');
@@ -475,12 +517,13 @@
         return;
       }
 
-      // 7. Если пытались открыть неизвестное приложение — не засоряем задачи
+      // 5. Неизвестное приложение — не засоряем задачи
       if (/^(открой|запусти|зайди в)\s+/i.test(low)) {
         setStatus('Приложение не найдено');
         speak('Не нашёл такое приложение на телефоне');
         return;
       }
+      
       
 
             // 5. Финансы (если есть траты, суммы, "расход", "потратил", "купил ... за 500")
@@ -519,7 +562,7 @@
         return;
       }
 
-      // 7. Всё остальное сразу идёт в Задачи + ставится напоминание если есть время
+         // 7. Всё остальное сразу идёт в Задачи + ставится напоминание если есть время
       const cleanTask = text.replace(/^(задача|напомни)[:\s-]*/i, '') || text;
       items.unshift({
         id: Date.now(),
@@ -529,12 +572,17 @@
       });
       save();
       switchTab('tasks');
-      scheduleReminder(cleanTask, low);
-      setStatus('Добавлена задача');
-      speak('Добавил в задачи');
+      const alarmTime = await scheduleReminder(cleanTask, low);
+      if (alarmTime) {
+        setStatus('Задача + напоминание в ' + alarmTime);
+        speak('Добавил в задачи, напомню в ' + alarmTime);
+      } else {
+        setStatus('Добавлена задача');
+        speak('Добавил в задачи');
+      }
     }
 
-          function switchTab(tab) {
+    function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll('.tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
@@ -616,7 +664,7 @@
       speak(speech);
     });
 
-          function setListeningUI(active) {
+    function setListeningUI(active) {
       isListening = active;
       micRing.classList.toggle('listening', active);
       micLabel.textContent = active ? 'СЛУШАЮ' : 'СКАЗАТЬ';
@@ -681,6 +729,7 @@
     }
 
     document.getElementById('micBtn').addEventListener('click', startVoice);
+    initNotifications();
     render();
   </script>
 </body>
