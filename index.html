@@ -618,46 +618,54 @@ function handleSystemOrUtilityCommand(raw) {
   const low = raw.toLowerCase().trim();
   const sys = window.AndroidSystem;
 
-  // Управление музыкой / плеером
-  if (/(включи|запусти|поставь)\s+(музыку|трек|песню|плеер)|продолжи\s+воспроизведение|\bплей\b|\bplay\b/i.test(low)) {
+    // Управление музыкой / плеером (понимает любую живую речь)
+  if (/(включи|вруби|запусти|поставь|воспроизведи|играй|продолжи|возобнови|хочу\s+послушать)\s*(музыку|музон|трек|песню|песни|плеер|аудио|радио)?|\bplay\b/i.test(low) && !/(яндекс|вк|вконтакте|ютуб|youtube|телеграм|ватсап|whatsapp|навигатор|карты|камер|настройк)/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('play');
     transcriptEl.innerHTML = '🎵 <span>Включаю музыку</span>';
     speakText('Включаю музыку');
     return true;
   }
-  if (/(останови|выключи|поставь\s+на\s+паузу)\s+(музыку|трек|песню|плеер)|\bпауза\b|\bстоп\b/i.test(low)) {
+
+  if (/(останови|выключи|поставь\s+на\s+паузу|убери|приостанови)\s*(музыку|музон|трек|песню|песни|плеер|звук)?|\bпауза\b|\bстоп\b/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('pause');
-    transcriptEl.innerHTML = '⏸️ <span>Ставлю на паузу</span>';
+    transcriptEl.innerHTML = '⏸ <span>Ставлю на паузу</span>';
     speakText('Пауза');
     return true;
   }
-  if (/(следующий|следующая|дальше|переключи)\s*(трек|песня|песню)?/i.test(low)) {
+
+  if (/(следующий|следующая|дальше|переключи|вперёд|вперед|пропусти|другой|другую)\s*(трек|песня|песню|композицию)?/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('next');
-    transcriptEl.innerHTML = '⏭️ <span>Следующий трек</span>';
+    transcriptEl.innerHTML = '⏭ <span>Следующий трек</span>';
     speakText('Следующий трек');
     return true;
   }
-  if (/(предыдущий|предыдущая|назад|верни)\s*(трек|песня|песню)?/i.test(low)) {
+
+  if (/(предыдущий|предыдущая|назад|верни|прошлый|прошлую)\s*(трек|песня|песню)?/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('prev');
-    transcriptEl.innerHTML = '⏮️ <span>Предыдущий трек</span>';
+    transcriptEl.innerHTML = '⏮ <span>Предыдущий трек</span>';
     speakText('Предыдущий трек');
     return true;
   }
 
-  // Запуск популярных приложений
-  const appMatch = low.match(/(?:открой|запусти)\s+([а-яa-z0-9\s]+)/i);
+  // Запуск любых приложений и плееров по живым фразам ("зайди в...", "вруби...", "открой...")
+  const appMatch = low.match(/(?:открой|запусти|зайди\s+в|зайди\s+во|перейди\s+в|загляни\s+в|включи|вруби|покажи)\s+([а-яa-z0-9\s\-]+)/i);
   if (appMatch) {
     const appName = appMatch[1].trim();
     const apps = [
-      { keys: ['телеграм', 'telegram', 'тг'], pkgs: ['org.telegram.messenger', 'org.thunderdog.challegram'], title: 'Telegram' },
-      { keys: ['ватсап', 'whatsapp', 'вотсап'], pkgs: ['com.whatsapp'], title: 'WhatsApp' },
-      { keys: ['ютуб', 'youtube'], pkgs: ['com.google.android.youtube'], title: 'YouTube' },
-      { keys: ['яндекс музык', 'музыку яндекс'], pkgs: ['ru.yandex.music'], title: 'Яндекс Музыку' },
-      { keys: ['вк музык', 'вконтакте', 'вк'], pkgs: ['com.vkontakte.android', 'com.uma.musicvk'], title: 'ВКонтакте' },
-      { keys: ['навигатор', 'яндекс навигатор'], pkgs: ['ru.yandex.yandexnavi'], title: 'Яндекс Навигатор' },
-      { keys: ['карты', 'яндекс карты'], pkgs: ['ru.yandex.yandexmaps', 'com.google.android.apps.maps'], title: 'Карты' },
-      { keys: ['камеру', 'камера'], pkgs: ['com.android.camera', 'com.sec.android.app.camera', 'com.xiaomi.camera'], title: 'Камеру' },
-      { keys: ['настройки'], pkgs: ['com.android.settings'], title: 'Настройки' }
+      { keys: ['телеграм', 'телегу', 'telegram', 'тг'], pkgs: ['org.telegram.messenger', 'org.telegram.messenger.web', 'org.thunderdog.challegram', 'com.nicegram.app'], title: 'Telegram' },
+      { keys: ['ватсап', 'ватсапп', 'whatsapp', 'вотсап'], pkgs: ['com.whatsapp', 'com.whatsapp.w4b'], title: 'WhatsApp' },
+      { keys: ['ютуб', 'youtube', 'ютьюб'], pkgs: ['com.google.android.youtube', 'app.revanced.android.youtube'], title: 'YouTube' },
+      { keys: ['яндекс музык', 'музыку яндекс', 'яндекс'], pkgs: ['ru.yandex.music'], title: 'Яндекс Музыку' },
+      { keys: ['вк музык', 'музыку вк'], pkgs: ['com.vk.music', 'com.uma.musicvk', 'com.vkontakte.android'], title: 'VK Музыку' },
+      { keys: ['вконтакте', 'вк', 'контакт'], pkgs: ['com.vkontakte.android', 'com.vtosters.android'], title: 'ВКонтакте' },
+      { keys: ['спотифай', 'spotify'], pkgs: ['com.spotify.music'], title: 'Spotify' },
+      { keys: ['аимп', 'aimp'], pkgs: ['com.aimp.player'], title: 'AIMP' },
+      { keys: ['плеер', 'музыку', 'музон'], pkgs: ['ru.yandex.music', 'com.vk.music', 'com.vkontakte.android', 'com.google.android.apps.youtube.music', 'com.spotify.music', 'com.aimp.player', 'com.maxmpz.audioplayer', 'org.videolan.vlc', 'com.sec.android.app.music', 'com.miui.player', 'com.kilowatt.player'], title: 'плеер' },
+      { keys: ['навигатор', 'яндекс навигатор'], pkgs: ['ru.yandex.yandexnavi', 'ru.yandex.yandexmaps'], title: 'Яндекс Навигатор' },
+      { keys: ['карты', 'яндекс карты', 'гугл карты'], pkgs: ['ru.yandex.yandexmaps', 'com.google.android.apps.maps', 'ru.dublgis.dgismobile'], title: 'Карты' },
+      { keys: ['камеру', 'камера'], pkgs: ['com.android.camera', 'com.android.camera2', 'com.sec.android.app.camera', 'com.xiaomi.camera', 'com.motorola.camera3', 'com.motorola.camera2', 'com.huawei.camera'], title: 'Камеру' },
+      { keys: ['настройки', 'параметры'], pkgs: ['com.android.settings'], title: 'Настройки' },
+      { keys: ['браузер', 'хром', 'chrome', 'интернет'], pkgs: ['com.android.chrome', 'com.yandex.browser'], title: 'Браузер' }
     ];
     for (const item of apps) {
       if (item.keys.some(k => appName.includes(k))) {
@@ -672,8 +680,8 @@ function handleSystemOrUtilityCommand(raw) {
         return true;
       }
     }
-  }
-
+        }
+        
   // Звонок по номеру
   const callMatch = low.match(/(?:позвони|набери)\s+([+\d\s\-()]{5,})/i);
   if (callMatch) {
