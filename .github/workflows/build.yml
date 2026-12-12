@@ -17,18 +17,18 @@ jobs:
         with:
           node-version: 20
 
-      - name: Setup Java 21
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
       - name: Prepare web directory and Capacitor
         run: |
           mkdir -p www
           cp index.html www/
           npm init -y
-          npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app-launcher@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition @capacitor-community/text-to-speech
+          npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app-launcher@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6.0.0 @capacitor-community/text-to-speech@6.0.0
           npx cap init "Voice Secretary" "com.voicesecretary.pro" --web-dir www
           npx cap add android
 
