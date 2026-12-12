@@ -512,20 +512,22 @@ async function scheduleReminder(text, low) {
       speak('Поставил будильник на ' + alarmTime);
       return;
     }
-    setStatus('Открываю Часы...');
+        setStatus('Открываю Часы...');
     speak('Открываю часы');
-    await launchPackages([
+    const clockOpened = await launchPackages([
+      'com.transsion.deskclock',
       'com.google.android.deskclock',
       'com.android.deskclock',
       'com.sec.android.app.clockpackage',
-      'com.transsion.deskclock',
       'com.coloros.alarmclock',
       'com.oplus.alarmclock',
-      'com.huawei.deskclock',
-      'com.asus.deskclock',
       'com.miui.clock'
-    ], 'intent:#Intent;action=android.intent.action.SHOW_ALARMS;end');
+    ], null);
+    if (!clockOpened) {
+      window.location.href = 'intent:#Intent;action=android.intent.action.SHOW_ALARMS;end';
+    }
     return;
+      
       }
       
 
@@ -574,11 +576,12 @@ async function scheduleReminder(text, low) {
         .replace(/^(?:группу|сообщество|паблик|человека|музыку|трек|видео)\s+/i, '')
         .trim();
       const target = cleanQuery || text;
-      setStatus('Ищу в ВК: ' + target);
+            try { await navigator.clipboard.writeText(target); } catch (e) {}
+      setStatus('Ищу в ВК (скопировано): ' + target);
       speak('Ищу ВКонтакте ' + target);
-      await openExternal('https://vk.com' + '/search?c[q]=' + encodeURIComponent(target));
-      
+      await openExternal('https://vk.com' + '/search?q=' + encodeURIComponent(target));
       return;
+      
     }
 
     if (/(?:ютуб|youtube)/i.test(low)) {
