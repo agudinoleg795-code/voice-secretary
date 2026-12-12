@@ -28,7 +28,8 @@ jobs:
           mkdir -p www
           cp index.html www/
           npm init -y
-          npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app-launcher@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@5.1.1 @capacitor-community/text-to-speech@5.1.1
+          npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app-launcher@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6.0.0 @capacitor-community/text-to-speech@6.0.0
+          find node_modules -name "build.gradle" -exec sed -i 's/VERSION_21/VERSION_17/g' {} +
           npx cap init "Voice Secretary" "com.voicesecretary.pro" --web-dir www
           npx cap add android
 
