@@ -325,10 +325,31 @@
       if (AL) {
         try {
           await AL.openUrl({ url: url });
-          return;
+          return true;
         } catch (e) {}
       }
       window.location.href = url;
+      return false;
+    }
+
+    async function launchPackages(packages, fallbackUrl) {
+      const AL = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppLauncher;
+      if (AL) {
+        for (const pkg of packages) {
+          try {
+            const check = await AL.canOpenUrl({ url: pkg });
+            if (check && check.value) {
+              await AL.openUrl({ url: pkg });
+              return true;
+            }
+          } catch (e) {}
+        }
+      }
+      if (fallbackUrl) {
+        await openExternal(fallbackUrl);
+        return true;
+      }
+      return false;
     }
 
     async function scheduleReminder(text, low) {
@@ -373,37 +394,91 @@
       if (!text) return;
       const low = text.toLowerCase();
 
-      // 1. Универсальный запуск музыкального плеера телефона
+      // 1. Музыка / Плеер (перебирает установленные плееры на телефоне)
       if (low.includes('музык') || low.includes('плеер') || low.includes('трек') || low.includes('песн') || low.includes('плей')) {
-        setStatus('Открываю музыкальный плеер...');
-        speak('Открываю плеер');
-        await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MUSIC;end');
+        setStatus('Запускаю плеер...');
+        speak('Запускаю музыкальный плеер');
+        const ok = await launchPackages([
+          'com.miui.player',
+          'com.sec.android.app.music',
+          'ru.yandex.music',
+          'com.google.android.apps.youtube.music',
+          'com.spotify.music',
+          'com.vkontakte.android'
+        ], null);
+        if (!ok) {
+          setStatus('Плеер не найден на телефоне');
+          speak('Не нашёл установленный плеер на телефоне');
+        }
         return;
       }
 
-      // 2. Открыть ВКонтакте
+      // 2. ВКонтакте
       if (low.includes('вк') || low.includes('вконтакте') || low.includes('vk')) {
         setStatus('Открываю ВКонтакте...');
         speak('Открываю ВКонтакте');
-        await openExternal('https://vk.com');
+        await launchPackages(['com.vkontakte.android'], 'https://vk.com');
         return;
       }
 
-      // 3. Поиск в интернете
+      // 3. Телеграм / Ватсап
+      if (low.includes('телеграм') || low.includes('тг') || low.includes('telegram')) {
+        setStatus('Открываю Телеграм...');
+        speak('Открываю Телеграм');
+        await launchPackages(['org.telegram.messenger'], 'https://t.me');
+        return;
+      }
+      if (low.includes('ватсап') || low.includes('вацап') || low.includes('whatsapp')) {
+        setStatus('Открываю Ватсап...');
+        speak('Открываю Ватсап');
+        await launchPackages(['com.whatsapp'], 'https://wa.me');
+        return;
+      }
+
+      // 4. Навигатор / Карты / Ютуб / Настройки
+      if (low.includes('навигатор') || low.includes('карты') || low.includes('маршрут')) {
+        setStatus('Открываю Навигатор...');
+        speak('Открываю навигатор');
+        await launchPackages(['ru.yandex.yandexnavi', 'ru.yandex.yandexmaps'], 'https://yandex.ru');
+        return;
+      }
+      if (low.includes('ютуб') || low.includes('youtube')) {
+        setStatus('Открываю Ютуб...');
+        speak('Открываю Ютуб');
+        await launchPackages(['com.google.android.youtube'], 'https://youtube.com');
+        return;
+      }
+      if (low.includes('настройк')) {
+        setStatus('Открываю Настройки...');
+        speak('Открываю настройки');
+        await launchPackages(['com.android.settings'], null);
+        return;
+      }
+
+      // 5. Поиск в интернете
       if (low.startsWith('найди ') || low.startsWith('погугли ') || low.startsWith('поиск ')) {
         const query = text.replace(/^(найди|погугли|поиск)\s+/i, '');
         setStatus('Ищу: ' + query);
         speak('Ищу в интернете');
-                await openExternal('https://yandex.ru/search/?text=' + encodeURIComponent(query));
-        
+                        const url = ['https://yandex.ru', 'search/?text='].join('/') + encodeURIComponent(query);
+        await openExternal(url);
+      
+      
         return;
       }
 
-      // 4. Телефон / Звонок
+      // 6. Телефон / Звонок
       if (low.startsWith('позвони') || low.includes('набери номер')) {
         setStatus('Открываю телефон...');
         speak('Открываю набор номера');
         await openExternal('tel:');
+        return;
+      }
+
+      // 7. Если пытались открыть неизвестное приложение — не засоряем задачи
+      if (/^(открой|запусти|зайди в)\s+/i.test(low)) {
+        setStatus('Приложение не найдено');
+        speak('Не нашёл такое приложение на телефоне');
         return;
       }
       
