@@ -24,7 +24,7 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-community/speech-recognition @capacitor-community/text-to-speech
+          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-community/speech-recognition@7 @capacitor-community/text-to-speech@7
           npx cap init "Voice Secretary" "com.voicesecretary.pro" --web-dir www
           npx cap add android
 
@@ -34,15 +34,16 @@ jobs:
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p).read()
           add = """<queries>
-            <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
-            <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.APP_MUSIC" /></intent>
-            <intent><action android:name="android.intent.action.DIAL" /></intent>
+          <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+          <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.APP_MUSIC" /></intent>
+          <intent><action android:name="android.intent.action.DIAL" /></intent>
           </queries>
           <uses-permission android:name="android.permission.INTERNET" />
           <uses-permission android:name="android.permission.RECORD_AUDIO" />
           <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
           <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
           <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+          <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
           <application"""
           open(p, "w").write(s.replace("<application", add, 1))
           '
@@ -53,6 +54,8 @@ jobs:
 
           import android.content.Context;
           import android.content.Intent;
+          import android.content.pm.ApplicationInfo;
+          import android.content.pm.PackageManager;
           import android.media.AudioManager;
           import android.net.Uri;
           import android.os.Bundle;
@@ -62,6 +65,7 @@ jobs:
           import android.view.KeyEvent;
           import android.webkit.JavascriptInterface;
           import com.getcapacitor.BridgeActivity;
+          import java.util.List;
 
           public class MainActivity extends BridgeActivity {
               @Override
@@ -80,13 +84,12 @@ jobs:
                           openAnyAvailablePlayer();
                           new Handler(Looper.getMainLooper()).postDelayed(() -> {
                               sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY);
-                          }, 1600);
+                          }, 1800);
                           return;
                       }
 
                       int keyCode = KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
-                      if ("play".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PLAY;
-                      else if ("pause".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PAUSE;
+                      if ("pause".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PAUSE;
                       else if ("next".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_NEXT;
                       else if ("prev".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
 
@@ -94,27 +97,29 @@ jobs:
                   }
 
                   private void openAnyAvailablePlayer() {
+                      try {
+                          Intent defaultMusic = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
+                          defaultMusic.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(defaultMusic);
+                          return;
+                      } catch (Exception ignored) {}
+
                       String[] players = new String[] {
-                          "ru.yandex.music",
-                          "com.vk.music",
-                          "com.uma.musicvk",
-                          "com.vkontakte.android",
-                          "com.google.android.apps.youtube.music",
-                          "com.spotify.music",
-                          "com.zvooq.openplay",
-                          "com.apple.android.music",
-                          "deezer.android.app",
+                          "com.kilowatt.player",
                           "com.aimp.player",
                           "com.maxmpz.audioplayer",
                           "org.videolan.vlc",
                           "com.rhmsoft.pulsar",
                           "in.krosbits.musicolet",
+                          "ru.yandex.music",
+                          "com.vk.music",
+                          "com.uma.musicvk",
+                          "com.spotify.music",
                           "com.sec.android.app.music",
                           "com.miui.player",
                           "com.huawei.music",
                           "com.oppo.music",
-                          "com.bbk.music",
-                          "com.kilowatt.player"
+                          "com.bbk.music"
                       };
 
                       for (String pkg : players) {
@@ -127,12 +132,6 @@ jobs:
                               }
                           } catch (Exception ignored) {}
                       }
-
-                      try {
-                          Intent fallback = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
-                          fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(fallback);
-                      } catch (Exception ignored) {}
                   }
 
                   private void sendMediaKey(AudioManager am, int keyCode) {
@@ -150,6 +149,37 @@ jobs:
                               startActivity(intent);
                               return true;
                           }
+                      } catch (Exception ignored) {}
+                      return false;
+                  }
+
+                  @JavascriptInterface
+                  public boolean launchAppByName(String query) {
+                      try {
+                          String q = query.toLowerCase().trim();
+                          PackageManager pm = getPackageManager();
+                          List<ApplicationInfo> apps = pm.getInstalledApplications(0);
+                          for (ApplicationInfo app : apps) {
+                              Intent launchIntent = pm.getLaunchIntentForPackage(app.packageName);
+                              if (launchIntent == null) continue;
+                              String label = pm.getApplicationLabel(app).toString().toLowerCase();
+                              if (label.contains(q) || q.contains(label)) {
+                                  launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                  startActivity(launchIntent);
+                                  return true;
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      return false;
+                  }
+
+                  @JavascriptInterface
+                  public boolean openUrl(String url) {
+                      try {
+                          Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(intent);
+                          return true;
                       } catch (Exception ignored) {}
                       return false;
                   }
