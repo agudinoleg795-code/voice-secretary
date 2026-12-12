@@ -445,72 +445,119 @@ async function scheduleReminder(text, low) {
         return;
       }
 
-          // 2. Галерея / Контакты / Сообщения / Камера / Часы / Калькулятор / Календарь / Настройки
+     // 2. Галерея / Контакты / Сообщения / Камера / Часы / Калькулятор / Календарь / Настройки
     if (low.includes('галере') || low.includes('фото') || low.includes('фотографи')) {
       setStatus('Открываю Галерею...');
       speak('Открываю галерею');
-      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_GALLERY;end');
+      await launchPackages([
+        'com.google.android.apps.photos',
+        'com.miui.gallery',
+        'com.sec.android.gallery3d',
+        'com.transsion.gallery',
+        'com.coloros.gallery3d',
+        'com.oplus.gallery',
+        'com.vivo.gallery',
+        'com.huawei.photos',
+        'com.android.gallery3d'
+      ], 'content://media/internal/images/media');
       return;
     }
 
     if (low.includes('контакт') || low.includes('телефонн') || low.includes('книг')) {
       setStatus('Открываю Контакты...');
       speak('Открываю контакты');
-      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CONTACTS;end');
+      await launchPackages([
+        'com.google.android.contacts',
+        'com.samsung.android.app.contacts',
+        'com.android.contacts',
+        'com.transsion.contacts',
+        'com.miui.contacts',
+        'com.coloros.contacts'
+      ], 'content://contacts/people/');
       return;
     }
 
     if (low.includes('сообщени') || low.includes('смс') || low.includes('sms')) {
       setStatus('Открываю Сообщения...');
       speak('Открываю сообщения');
-      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MESSAGING;end');
+      await launchPackages([
+        'com.google.android.apps.messaging',
+        'com.samsung.android.messaging',
+        'com.android.mms',
+        'com.transsion.mms',
+        'com.miui.mms'
+      ], 'sms:');
       return;
     }
 
     if (low.includes('камер')) {
       setStatus('Открываю Камеру...');
       speak('Открываю камеру');
-      await openExternal('intent:#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end');
+      await launchPackages([
+        'com.android.camera',
+        'com.android.camera2',
+        'com.sec.android.app.camera',
+        'com.transsion.camera',
+        'com.oplus.camera',
+        'com.huawei.camera',
+        'com.google.android.GoogleCamera'
+      ], null);
       return;
     }
 
     if (low.includes('будильник') || low.includes('часы') || low.includes('таймер')) {
-      const timeMatch = low.match(/(\d{1,2})[:.\s](\d{2})/) || low.match(/(?:на|в)\s*(\d{1,2})\b/);
-      if (timeMatch) {
-        const hrs = parseInt(timeMatch[1], 10);
-        const mins = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
-        if (hrs >= 0 && hrs <= 23 && mins >= 0 && mins <= 59) {
-          const pad = n => String(n).padStart(2, '0');
-          setStatus(`Ставлю будильник на ${pad(hrs)}:${pad(mins)}...`);
-          speak(`Ставлю будильник на ${hrs} ${mins === 0 ? 'ровно' : mins}`);
-          await openExternal(`intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${hrs};i.android.intent.extra.alarm.MINUTES=${mins};B.android.intent.extra.alarm.SKIP_UI=false;end`);
-          return;
-        }
+      const alarmTime = await scheduleReminder('Будильник: ' + text, low);
+      if (alarmTime) {
+        setStatus('Будильник установлен на ' + alarmTime);
+        speak('Поставил будильник на ' + alarmTime);
+        return;
       }
       setStatus('Открываю Часы...');
-      speak('Открываю часы и будильник');
-      await openExternal('intent:#Intent;action=android.intent.action.SHOW_ALARMS;end');
+      speak('Открываю часы');
+      await launchPackages([
+        'com.google.android.deskclock',
+        'com.android.deskclock',
+        'com.sec.android.app.clockpackage',
+        'com.transsion.deskclock',
+        'com.coloros.alarmclock',
+        'com.oplus.alarmclock',
+        'com.huawei.deskclock',
+        'com.asus.deskclock'
+      ], null);
       return;
     }
 
     if (low.includes('калькулятор') || low.includes('посчитай')) {
       setStatus('Открываю Калькулятор...');
       speak('Открываю калькулятор');
-      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CALCULATOR;end');
+      await launchPackages([
+        'com.google.android.calculator',
+        'com.miui.calculator',
+        'com.sec.android.app.popupcalculator',
+        'com.transsion.calculator',
+        'com.coloros.calculator',
+        'com.android.calculator2'
+      ], null);
       return;
     }
 
     if (low.includes('календар')) {
       setStatus('Открываю Календарь...');
       speak('Открываю календарь');
-      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CALENDAR;end');
+      await launchPackages([
+        'com.google.android.calendar',
+        'com.samsung.android.calendar',
+        'com.xiaomi.calendar',
+        'com.transsion.calendar',
+        'com.android.calendar'
+      ], null);
       return;
     }
 
     if (low.includes('настройк')) {
       setStatus('Открываю Настройки...');
       speak('Открываю настройки');
-      await openExternal('intent:#Intent;action=android.settings.SETTINGS;end');
+      await launchPackages(['com.android.settings'], null);
       return;
       }
       
