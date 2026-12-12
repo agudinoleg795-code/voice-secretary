@@ -25,7 +25,6 @@ jobs:
           cp index.html www/index.html
           npm init -y
           npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-community/speech-recognition @capacitor-community/text-to-speech
-             
           npx cap init "Voice Secretary" "com.voicesecretary.pro" --web-dir www
           npx cap add android
 
@@ -78,21 +77,16 @@ jobs:
                       if (am == null) return;
 
                       if ("play".equals(cmd)) {
-                          sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY);
-
+                          openAnyAvailablePlayer();
                           new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                              if (!am.isMusicActive()) {
-                                  openAnyAvailablePlayer();
-                                  new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                                      sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY);
-                                  }, 1500);
-                              }
-                          }, 500);
+                              sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY);
+                          }, 1600);
                           return;
                       }
 
                       int keyCode = KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
-                      if ("pause".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PAUSE;
+                      if ("play".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PLAY;
+                      else if ("pause".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PAUSE;
                       else if ("next".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_NEXT;
                       else if ("prev".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
 
@@ -103,12 +97,23 @@ jobs:
                       String[] players = new String[] {
                           "ru.yandex.music",
                           "com.vk.music",
+                          "com.uma.musicvk",
                           "com.vkontakte.android",
                           "com.google.android.apps.youtube.music",
                           "com.spotify.music",
                           "com.zvooq.openplay",
+                          "com.apple.android.music",
+                          "deezer.android.app",
+                          "com.aimp.player",
+                          "com.maxmpz.audioplayer",
+                          "org.videolan.vlc",
+                          "com.rhmsoft.pulsar",
+                          "in.krosbits.musicolet",
                           "com.sec.android.app.music",
                           "com.miui.player",
+                          "com.huawei.music",
+                          "com.oppo.music",
+                          "com.bbk.music",
                           "com.kilowatt.player"
                       };
 
@@ -160,7 +165,6 @@ jobs:
               }
           }
           EOF
-          
           npx cap sync android
 
       - name: Build Debug APK
