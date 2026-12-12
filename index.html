@@ -505,12 +505,21 @@ async function scheduleReminder(text, low) {
       return;
     }
 
-    if (low.includes('будильник') || low.includes('часы') || low.includes('таймер')) {
-      const alarmTime = await scheduleReminder('Будильник: ' + text, low);
-      if (alarmTime) {
-        setStatus('Будильник установлен на ' + alarmTime);
-        speak('Поставил будильник на ' + alarmTime);
-        return;
+        setStatus('Открываю Часы...');
+    speak('Открываю часы');
+    const clockOk = await launchPackages([
+      'com.google.android.deskclock',
+      'com.android.deskclock',
+      'com.sec.android.app.clockpackage',
+      'com.transsion.deskclock',
+      'com.coloros.alarmclock',
+      'com.oplus.alarmclock',
+      'com.huawei.deskclock',
+      'com.asus.deskclock',
+      'com.miui.clock'
+    ], 'intent:#Intent;action=android.intent.action.SHOW_ALARMS;end');
+    return;
+      
       }
       setStatus('Открываю Часы...');
       speak('Открываю часы');
@@ -523,7 +532,8 @@ async function scheduleReminder(text, low) {
         'com.oplus.alarmclock',
         'com.huawei.deskclock',
         'com.asus.deskclock'
-      ], null);
+          ], 'intent:#Intent;action=android.intent.action.SHOW_ALARMS;end');
+        
       return;
     }
 
@@ -562,47 +572,80 @@ async function scheduleReminder(text, low) {
       }
       
 
-      // 3. Соцсети и мессенджеры (ВК, Телеграм, Ватсап, Ютуб, Навигатор)
-      if (low.includes('вк') || low.includes('вконтакте') || low.includes('vk')) {
-        setStatus('Открываю ВКонтакте...');
-        speak('Открываю ВКонтакте');
-        await launchPackages(['com.vkontakte.android'], 'https://vk.com');
-        return;
-      }
-      if (low.includes('телеграм') || low.includes('тг') || low.includes('telegram')) {
-        setStatus('Открываю Телеграм...');
-        speak('Открываю Телеграм');
-        await launchPackages(['org.telegram.messenger'], 'https://t.me');
-        return;
-      }
-      if (low.includes('ватсап') || low.includes('вацап') || low.includes('whatsapp')) {
-        setStatus('Открываю Ватсап...');
-        speak('Открываю Ватсап');
-        await launchPackages(['com.whatsapp'], 'https://wa.me');
-        return;
-      }
-      if (low.includes('навигатор') || low.includes('карты') || low.includes('маршрут')) {
-        setStatus('Открываю Навигатор...');
-        speak('Открываю навигатор');
-        await launchPackages(['ru.yandex.yandexnavi', 'ru.yandex.yandexmaps'], 'https://yandex.ru');
-        return;
-      }
-      if (low.includes('ютуб') || low.includes('youtube')) {
-        setStatus('Открываю Ютуб...');
-        speak('Открываю Ютуб');
-        await launchPackages(['com.google.android.youtube'], 'https://youtube.com');
-        return;
-      }
+        // 3. Умный поиск (в ВК, Яндексе, Ютубе или просто в интернете) — ДО открытия приложений!
+  if (/(найди|поищи|ищи|погугли|найти)/i.test(low)) {
+    let cleanQuery = text.replace(/^.*?(?:найди|поищи|ищи|погугли|найти)\s+/i, '').trim();
 
-      // 4. Поиск и Звонки
-      if (low.startsWith('найди ') || low.startsWith('погугли ') || low.startsWith('поиск ')) {
-        const query = text.replace(/^(найди|погугли|поиск)\s+/i, '');
-        setStatus('Ищу: ' + query);
-        speak('Ищу в интернете');
-        const url = ['https://yandex.ru', 'search/?text='].join('/') + encodeURIComponent(query);
-        await openExternal(url);
-        return;
+    if (/(?:^|\s)(?:в\s+)?(?:вк|вконтакте|в\s+контакте)(?:\s|$)/i.test(low)) {
+      cleanQuery = cleanQuery
+        .replace(/(?:в\s+)?(?:вк|вконтакте|в\s+контакте)/gi, '')
+        .replace(/^(?:группу|сообщество|паблик|человека|музыку|трек|видео)\s+/i, '')
+        .trim();
+      const target = cleanQuery || text;
+      setStatus('Ищу в ВК: ' + target);
+      speak('Ищу ВКонтакте ' + target);
+      await openExternal('https://vk.com' + '/search?c[q]=' + encodeURIComponent(target));
+      
+      return;
+    }
+
+    if (/(?:ютуб|youtube)/i.test(low)) {
+      cleanQuery = cleanQuery.replace(/(?:в\s+|на\s+)?(?:ютубе|ютуб|youtube)/gi, '').trim();
+      const target = cleanQuery || text;
+      setStatus('Ищу в Ютубе: ' + target);
+      speak('Ищу в Ютубе ' + target);
+      await openExternal('https://youtube.com' + '/results?search_query=' + encodeURIComponent(target));
+      
+      return;
+    }
+
+    cleanQuery = cleanQuery.replace(/(?:в\s+)?(?:яндексе|яндекс|yandex)/gi, '').trim();
+    const target = cleanQuery || text;
+    setStatus('Ищу в Яндексе: ' + target);
+    speak('Ищу ' + target);
+    await openExternal('https://ya.ru' + '/search/?text=' + encodeURIComponent(target));
+      
+    return;
+  }
+
+  // 4. Простое открытие соцсетей и приложений (если не было команды "найди")
+  if (low.includes('вк') || low.includes('вконтакте') || low.includes('в контакте')) {
+    setStatus('Открываю ВКонтакте...');
+    speak('Открываю ВКонтакте');
+    await launchPackages(['com.vkontakte.android'], 'https://vk.com');
+    return;
+  }
+  if (low.includes('телеграм') || low.includes('telegram') || low.includes('тг')) {
+    setStatus('Открываю Телеграм...');
+    speak('Открываю Телеграм');
+    await launchPackages(['org.telegram.messenger', 'org.thunderdog.challegram'], 'https://t.me');
+    return;
+  }
+  if (low.includes('ватсап') || low.includes('whatsapp')) {
+    setStatus('Открываю Ватсап...');
+    speak('Открываю Ватсап');
+    await launchPackages(['com.whatsapp'], 'https://wa.me');
+    return;
+  }
+  if (low.includes('яндекс') || low.includes('yandex')) {
+    setStatus('Открываю Яндекс...');
+    speak('Открываю Яндекс');
+    await launchPackages(['ru.yandex.searchplugin', 'com.yandex.browser'], 'https://ya.ru');
+    return;
+  }
+  if (low.includes('навигатор') || low.includes('navigator')) {
+    setStatus('Открываю Навигатор...');
+    speak('Открываю навигатор');
+    await launchPackages(['ru.yandex.yandexnavi'], 'yandexnavi://');
+    return;
+  }
+  if (low.includes('ютуб') || low.includes('youtube')) {
+    setStatus('Открываю Ютуб...');
+    speak('Открываю Ютуб');
+    await launchPackages(['com.google.android.youtube'], 'https://youtube.com');
+    return;
       }
+      
       if (low.startsWith('позвони') || low.includes('набери номер')) {
         setStatus('Открываю телефон...');
         speak('Открываю набор номера');
