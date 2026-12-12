@@ -353,66 +353,80 @@
     }
 
      async function initNotifications() {
-      const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-      if (!LN) return;
-      try {
-        await LN.requestPermissions();
-        await LN.createChannel({
-          id: 'secretary_alarm',
-          name: 'Напоминания секретаря',
-          description: 'Звуковые напоминания о задачах',
-          importance: 5,
-          visibility: 1,
-          vibration: true
-        });
-      } catch (e) {}
+  const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+  if (!LN) return;
+  try {
+    await LN.requestPermissions();
+    if (LN.checkExactNotificationSetting) {
+      const exact = await LN.checkExactNotificationSetting();
+      if (exact && exact.exact_alarm !== 'granted' && LN.changeExactNotificationSetting) {
+        await LN.changeExactNotificationSetting();
+      }
+    }
+    await LN.createChannel({
+      id: 'secretary_alarm_v2',
+      name: 'Напоминания секретаря',
+      description: 'Звуковые напоминания о задачах',
+      importance: 5,
+      visibility: 1,
+      vibration: true
+    });
+    LN.removeAllListeners();
+    LN.addListener('localNotificationReceived', (notif) => {
+      const msg = notif.body || notif.title || 'Напоминание о задаче';
+      setStatus('Напоминание: ' + msg);
+      speak('Напоминаю: ' + msg);
+    });
+  } catch (e) {}
+}
+
+async function scheduleReminder(text, low) {
+  const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+  if (!LN) return null;
+  try {
+    await initNotifications();
+    let targetDate = null;
+
+    const relMatch = low.match(/через\s+(\d+)\s*(минут|мин|час)/);
+    if (relMatch) {
+      const val = parseInt(relMatch[1], 10);
+      const isHour = relMatch[2].startsWith('час');
+      targetDate = new Date(Date.now() + val * (isHour ? 3600000 : 60000));
     }
 
-    async function scheduleReminder(text, low) {
-      const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-      if (!LN) return null;
-      try {
-        await initNotifications();
-        let targetDate = null;
-
-        // "через 5 минут" / "через 1 минуту" / "через 2 часа"
-        const relMatch = low.match(/через\s+(\d+)\s*(минут\w*|мин|час\w*)/);
-        if (relMatch) {
-          const val = parseInt(relMatch[1], 10);
-          const isHour = relMatch[2].startsWith('час');
-          targetDate = new Date(Date.now() + val * (isHour ? 3600000 : 60000));
+    const timeMatch = low.match(/(?:в|на)\s*(\d{1,2})[:.\s-](\d{2})/) || low.match(/(?:в|на)\s*(\d{1,2})\s*(?:час|ч\b)/);
+    if (!targetDate && timeMatch) {
+      const hrs = parseInt(timeMatch[1], 10);
+      const mins = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
+      if (hrs >= 0 && hrs <= 23 && mins >= 0 && mins <= 59) {
+        const now = new Date();
+        targetDate = new Date();
+        targetDate.setHours(hrs, mins, 0, 0);
+        if (low.includes('завтра') || targetDate <= now) {
+          targetDate.setDate(targetDate.getDate() + 1);
         }
-
-        // "в 19:00" / "в 19.30" / "в 19 00" / "в 19 часов"
-        const timeMatch = low.match(/\bв\s*(\d{1,2})(?:[:.\s](\d{2})|\s*час)/);
-        if (!targetDate && timeMatch) {
-          const hrs = parseInt(timeMatch[1], 10);
-          const mins = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
-          if (hrs >= 0 && hrs <= 23 && mins >= 0 && mins <= 59) {
-            const now = new Date();
-            targetDate = new Date();
-            targetDate.setHours(hrs, mins, 0, 0);
-            if (low.includes('завтра') || targetDate <= now) {
-              targetDate.setDate(targetDate.getDate() + 1);
-            }
-          }
-        }
-
-        if (targetDate) {
-          await LN.schedule({
-            notifications: [{
-              title: '⏰ Voice Secretary — Напоминание',
-              body: text,
-              id: Math.floor(Date.now() % 1000000),
-              channelId: 'secretary_alarm',
-              schedule: { at: targetDate, allowWhileIdle: true }
-            }]
-          });
-          return targetDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-        }
-      } catch (e) {}
-      return null;
+      }
     }
+
+    if (targetDate) {
+      await LN.schedule({
+        notifications: [{
+          title: 'Voice Secretary — Напоминание',
+          body: text,
+          id: Math.floor(Math.random() * 2000000000),
+          channelId: 'secretary_alarm_v2',
+          smallIcon: 'ic_launcher',
+          schedule: { at: targetDate, allowWhileIdle: true }
+        }]
+      });
+      return targetDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    }
+  } catch (e) {
+    setStatus('Ошибка будильника: ' + (e.message || e));
+  }
+  return null;
+      }
+      
 
     async function handleCommand(rawText) {
       const text = (rawText || '').trim();
