@@ -1,1222 +1,736 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>VOICE SECRETARY PRO</title>
-<style>
-  :root {
-    --bg: #08070d;
-    --card: #101017;
-    --card2: #141722;
-    --gold: #e5c17b;
-    --gold-bright: #fde68a;
-    --gold-dim: rgba(229, 193, 123, .22);
-    --text: #f8fafc;
-    --muted: #8695a5;
-    --ok: #34d399;
-    --danger: #fb7185;
-  }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-  }
-
-  body {
-    margin: 0;
-    padding: 12px;
-    min-height: 100vh;
-    background: radial-gradient(circle at 50% 0%, #161826 0%, #08070d 65%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .app {
-    width: 100%;
-    max-width: 460px;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    padding-bottom: 24px;
-  }
-
-  .top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    border-radius: 16px;
-    background: linear-gradient(180deg, rgba(24, 28, 40, .9), rgba(12, 14, 20, .95));
-    border: 1px solid var(--gold-dim);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, .6);
-  }
-
-  .brand {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .brand-title {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    background: linear-gradient(90deg, #fff 0%, var(--gold) 55%, #fde68a 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .brand-sub {
-    font-size: 9px;
-    letter-spacing: 1.4px;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-top: 2px;
-  }
-
-  .brief-btn {
-    padding: 7px 11px;
-    border-radius: 12px;
-    border: 1px solid var(--gold-dim);
-    background: linear-gradient(135deg, rgba(229, 193, 123, .16), rgba(180, 138, 62, .08));
-    color: var(--gold-bright);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .5px;
-    cursor: pointer;
-  }
-
-  .brief-btn:active {
-    transform: scale(.96);
-  }
-
-  .mic-stage {
-    position: relative;
-    padding: 16px 14px 14px;
-    border-radius: 22px;
-    background: linear-gradient(180deg, var(--card2), var(--card));
-    border: 1px solid rgba(255, 255, 255, .07);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 11px;
-  }
-
-  .orb-wrap {
-    position: relative;
-    width: 112px;
-    height: 112px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .orb-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1px solid var(--gold-dim);
-    transition: .3s;
-  }
-
-  .orb-ring.r2 {
-    inset: -10px;
-    border-color: rgba(229, 193, 123, .12);
-  }
-
-  .listening .orb-ring {
-    border-color: var(--gold);
-    animation: pulseRing 1.4s infinite ease-out;
-  }
-
-  .listening .orb-ring.r2 {
-    animation-delay: .45s;
-  }
-
-  @keyframes pulseRing {
-    0% { transform: scale(.92); opacity: .9; }
-    100% { transform: scale(1.35); opacity: 0; }
-  }
-    .mic-orb {
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    border: none;
-    cursor: pointer;
-    background: radial-gradient(circle at 30% 25%, #3c3322 0%, #181920 58%, #090a0f 100%);
-    box-shadow: 0 15px 25px rgba(0, 0, 0, .8), inset 0 2px 4px rgba(255, 230, 178, .4), 0 0 0 2px var(--gold-dim);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    color: var(--gold-bright);
-    transition: .25s;
-    z-index: 2;
-  }
-
-  .mic-orb:active {
-    transform: scale(.95);
-  }
-
-  .listening .mic-orb {
-    background: radial-gradient(circle at 30% 25%, #b48a3e 0%, #2c2110 65%, #12100b 100%);
-    box-shadow: 0 0 32px rgba(229, 193, 123, .55), inset 0 2px 6px #fff;
-    color: #fff;
-  }
-
-  .mic-icon {
-    font-size: 25px;
-    line-height: 1;
-  }
-
-  .mic-label {
-    font-size: 8.5px;
-    font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-  }
-
-  .live-transcript {
-    width: 100%;
-    min-height: 41px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: rgba(6, 7, 10, .75);
-    border: 1px solid rgba(255, 255, 255, .06);
-    font-size: 12px;
-    color: #a2a8f5;
-    text-align: center;
-    line-height: 1.35;
-  }
-
-  .live-transcript span {
-    color: var(--gold);
-    font-weight: 700;
-  }
-
-  .quick-row {
-    display: flex;
-    width: 100%;
-    gap: 6px;
-  }
-
-  .quick-inp {
-    flex: 1;
-    padding: 9px 12px;
-    border-radius: 11px;
-    background: #0b0b10;
-    border: 1px solid rgba(255, 255, 255, .11);
-    color: #fff;
-    font-size: 12px;
-    outline: none;
-    user-select: text;
-  }
-
-  .quick-inp::placeholder {
-    color: #525d70;
-  }
-
-  .quick-add {
-    padding: 0 14px;
-    border-radius: 11px;
-    border: none;
-    background: linear-gradient(135deg, var(--gold), #b48a3e);
-    color: #090a0f;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-  }
-
-  .tab {
-    padding: 9px 2px;
-    border-radius: 11px;
-    border: 1px solid rgba(255, 255, 255, .07);
-    background: var(--card);
-    color: var(--muted);
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: .4px;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  .tab.active {
-    background: linear-gradient(135deg, rgba(229, 193, 123, .22), rgba(180, 138, 62, .1));
-    border-color: var(--gold);
-    color: var(--gold-bright);
-  }
-
-  .fin-summary {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    padding: 10px;
-    border-radius: 14px;
-    background: var(--card2);
-    border: 1px solid var(--gold-dim);
-    text-align: center;
-  }
-
-  .fin-box-lbl {
-    font-size: 9px;
-    color: var(--muted);
-    text-transform: uppercase;
-  }
-
-  .fin-box-val {
-    font-size: 13px;
-    font-weight: 800;
-    margin-top: 2px;
-  }
-    .task-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .task-card {
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: linear-gradient(180deg, var(--card2), var(--card));
-    border: 1px solid rgba(255, 255, 255, .07);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .5);
-    transition: .25s;
-  }
-
-  .task-card.urgent {
-    border-color: rgba(229, 193, 123, .35);
-    box-shadow: 0 0 20px rgba(229, 193, 123, .14);
-  }
-
-  .task-card.done {
-    opacity: .48;
-  }
-
-  .task-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .task-time {
-    font-family: monospace;
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--gold-bright);
-    background: rgba(229, 193, 123, .12);
-    border: 1px solid var(--gold-dim);
-    padding: 3px 8px;
-    border-radius: 8px;
-  }
-
-  .task-cat {
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .8px;
-    color: var(--muted);
-    text-transform: uppercase;
-  }
-
-  .task-text {
-    font-size: 14px;
-    font-weight: 600;
-    color: #f1f5f9;
-    line-height: 1.35;
-  }
-
-  .task-card.done .task-text {
-    text-decoration: line-through;
-    color: var(--muted);
-  }
-
-  .task-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    padding-top: 4px;
-    border-top: 1px solid rgba(255, 255, 255, .05);
-  }
-
-  .act-btn {
-    padding: 5px 9px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, .09);
-    background: rgba(255, 255, 255, .04);
-    color: #cbd5e1;
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .act-btn.ok {
-    border-color: rgba(52, 211, 153, .4);
-    color: var(--ok);
-  }
-
-  .act-btn.del {
-    border-color: rgba(251, 113, 133, .3);
-    color: var(--danger);
-    margin-left: auto;
-  }
-
-  .alarm-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(3, 4, 7, .88);
-    backdrop-filter: blur(10px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 99;
-  }
-
-  .alarm-modal.show {
-    display: flex;
-  }
-
-  .alarm-box {
-    width: 100%;
-    max-width: 400px;
-    padding: 22px 18px;
-    border-radius: 24px;
-    background: linear-gradient(180deg, #1d1d2b 0%, #0d0f13 100%);
-    border: 1.5px solid var(--gold);
-    box-shadow: 0 0 50px rgba(229, 193, 123, .35);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .alarm-badge {
-    align-self: center;
-    padding: 4px 12px;
-    border-radius: 20px;
-    background: rgba(229, 193, 123, .16);
-    color: var(--gold-bright);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-  }
-
-  .alarm-title {
-    font-size: 19px;
-    font-weight: 800;
-    color: #fff;
-    line-height: 1.35;
-  }
-
-  .alarm-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .al-btn {
-    padding: 12px 8px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, .12);
-    background: #141824;
-    color: #f1f5f9;
-    font-size: 11.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .al-btn.primary {
-    grid-column: span 2;
-    border: none;
-    background: linear-gradient(135deg, var(--gold), #fde68a);
-    color: #090a0f;
-    font-size: 13px;
-  }
-
-  .empty {
-    text-align: center;
-    padding: 24px 12px;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.5;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Voice Secretary PRO</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #151923;
+      --card-border: #252c3d;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.45);
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.5);
+      --success: #10b981;
+      --warn: #f59e0b;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top, 16px) 16px 96px 16px;
+      overflow-x: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0 16px 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand span { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .plan-btn {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+        .voice-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 18px 0 14px 0;
+      padding: 18px 12px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+    }
+    #micBtn {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb);
+      color: #fff;
+      font-size: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    #micBtn:active { transform: scale(0.93); }
+    #micBtn.listening {
+      background: radial-gradient(circle at 30% 30%, #f87171, #dc2626);
+      box-shadow: 0 0 30px var(--danger-glow);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    #voiceStatus {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #e5e7eb;
+      text-align: center;
+      min-height: 20px;
+    }
+    .hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.35;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 10px 4px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+        }
+        .finance-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #111827;
+      border: 1px solid var(--card-border);
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+    }
+    .card-text { font-size: 15px; line-height: 1.4; word-break: break-word; }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .btn-sm {
+      background: #1f2636;
+      border: 1px solid #30394f;
+      color: #e5e7eb;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-done { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #34d399; }
+    .btn-del { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #f87171; }
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-size: 30px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .modal-box h3 { margin-bottom: 12px; font-size: 16px; }
+    .modal-box select, .modal-box input, .modal-box textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
 </head>
-<body>
-<div class="app">
-  <div class="top-bar">
+  <body>
+  <header>
     <div class="brand">
-      <div class="brand-title">VOICE SECRETARY</div>
-      <div class="brand-sub">Full AI Assistant PRO</div>
+      <h1>VOICE SECRETARY</h1>
+      <span>Full AI Assistant PRO</span>
     </div>
-    <button class="brief-btn" onclick="speakBriefing()">🔊 План дня</button>
-  </div>
-
-  <div class="mic-stage" id="micStage">
-    <div class="orb-wrap">
-      <div class="orb-ring"></div>
-      <div class="orb-ring r2"></div>
-      <button class="mic-orb" id="micBtn" onclick="toggleListen()">
-        <div class="mic-icon">🎙️</div>
-        <div class="mic-label" id="micLabel">Сказать</div>
-      </button>
-    </div>
-    <div class="live-transcript" id="transcript">
-      Скажи: <span>В 19:00 репетиция</span>, <span>Заметка купить струны</span> или <span>Расход 1500 бензин</span>
-    </div>
-    <div class="quick-row">
-      <input class="quick-inp" id="manualInput" placeholder="Задача, заметка, расход или команда...">
-      <button class="quick-add" onclick="addFromInput()">+</button>
-    </div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" onclick="setTab('active', this)">Задачи</button>
-    <button class="tab" onclick="setTab('notes', this)">Заметки</button>
-    <button class="tab" onclick="setTab('fin', this)">Финансы</button>
-    <button class="tab" onclick="setTab('done', this)">Архив</button>
-  </div>
-
-  <div id="finSummary" style="display:none"></div>
-  <div class="task-list" id="taskList"></div>
-</div>
-
-<div class="alarm-modal" id="alarmModal">
-  <div class="alarm-box">
-    <div class="alarm-badge">🔔 Голосовое напоминание</div>
-    <div class="alarm-title" id="alarmText">Позвонить клиенту</div>
-    <div class="alarm-grid">
-      <button class="al-btn primary" onclick="finishAlarm()">✅ Выполнено</button>
-      <button class="al-btn" onclick="snoozeAlarm(15)">+15 мин</button>
-      <button class="al-btn" onclick="snoozeAlarm(60)">+1 час</button>
-      <button class="al-btn" style="grid-column: span 2" onclick="repeatAlarmVoice()">🔊 Повторить голосом</button>
+    <button class="plan-btn" onclick="readDailyPlan()">🔊 План дня</button>
+  </header>
+  <section class="voice-zone">
+    <button id="micBtn" onclick="toggleVoice()">🎙</button>
+    <div id="voiceStatus">Нажми, чтобы сказать</div>
+    <div class="hint">Скажи: «В 19:00 репетиция», «Заметка купить струны», «Расход 1500 бензин» или «Открой ВК»</div>
+  </section>
+  <nav class="tabs">
+    <div class="tab active" data-tab="tasks" onclick="switchTab('tasks')">Задачи</div>
+    <div class="tab" data-tab="notes" onclick="switchTab('notes')">Заметки</div>
+    <div class="tab" data-tab="finance" onclick="switchTab('finance')">Финансы</div>
+    <div class="tab" data-tab="archive" onclick="switchTab('archive')">Архив</div>
+  </nav>
+  <div id="financeSummary" class="finance-bar" style="display:none;"></div>
+  <main id="itemsList"></main>
+  <button class="fab" onclick="openModal()">+</button>
+  <div id="itemModal" class="modal">
+    <div class="modal-box">
+      <h3 id="modalTitle">Новая запись</h3>
+      <select id="itemType">
+        <option value="tasks">Задача / Напоминание</option>
+        <option value="notes">Заметка</option>
+        <option value="expense">Расход (Финансы)</option>
+        <option value="income">Доход (Финансы)</option>
+      </select>
+      <textarea id="itemText" rows="3" placeholder="Текст задачи, заметки или описания..."></textarea>
+      <input id="itemAmount" type="number" placeholder="Сумма в рублях (для финансов)" />
+      <input id="itemTime" type="datetime-local" />
+      <div class="modal-btns">
+        <button class="btn-sm" onclick="closeModal()">Отмена</button>
+        <button class="plan-btn" onclick="saveModalItem()">Сохранить</button>
+      </div>
     </div>
   </div>
-</div>
-<script>
-const STORAGE_KEY = 'voice_secretary_tasks_v2';
-const NOTES_KEY = 'voice_secretary_notes_v2';
-const FIN_KEY = 'voice_secretary_fin_v2';
 
-let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
-let finances = JSON.parse(localStorage.getItem(FIN_KEY) || '[]');
-
-let currentTab = 'active';
-let isListening = false;
-let activeAlarmId = null;
-let recognition = null;
-let sharedAudioCtx = null;
-
-const transcriptEl = document.getElementById('transcript');
-const micStage = document.getElementById('micStage');
-const micLabel = document.getElementById('micLabel');
-
-function saveAll() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-  localStorage.setItem(FIN_KEY, JSON.stringify(finances));
-  renderAll();
-}
-
-function unlockAudio() {
-  try {
-    if (!sharedAudioCtx) {
-      sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (sharedAudioCtx.state === 'suspended') {
-      sharedAudioCtx.resume();
-    }
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.getVoices();
-    }
-  } catch (e) {}
-}
-
-function playChime() {
-  try {
-    unlockAudio();
-    const ac = sharedAudioCtx;
-    if (!ac) return;
-    const notesArr = [523.25, 659.25, 783.99, 1046.51];
-    notesArr.forEach((freq, idx) => {
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      const t = ac.currentTime + idx * 0.11;
-      gain.gain.setValueAtTime(0.001, t);
-      gain.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
-      osc.connect(gain);
-      gain.connect(ac.destination);
-      osc.start(t);
-      osc.stop(t + 0.7);
-    });
-  } catch (e) {}
-}
-
-async function speakText(text) {
-  if (!text) return;
-  const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
-  if (capTTS) {
+            <script>
+    let items = [];
+    let currentTab = 'tasks';
+    let isListening = false;
+    let editId = null;
     try {
-      await capTTS.stop().catch(() => {});
-      await capTTS.speak({
-        text: text,
-        lang: 'ru-RU',
-        rate: 1.0,
-        pitch: 1.0,
-        volume: 1.0,
-        category: 'ambient'
-      });
-      return;
-    } catch (e) {}
-  }
-
-  if ('speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices();
-      const ruVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ru'));
-      if (ruVoice) u.voice = ruVoice;
-      u.lang = 'ru-RU';
-      u.rate = 1.02;
-      u.volume = 1.0;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
-  }
-}
-
-function normalizeSpokenNumbers(str) {
-  let s = str;
-  s = s.replace(/\b([0-9]|[10-19])\s+([0-5][0-9])\b/g, '$1:$2');
-  s = s.replace(/\b([01]?[0-9]|2[0-3])\s+([0-5][0-9])\b/g, '$1:$2');
-  s = s.replace(/\b([01]?[0-9]|2[0-3])\.([0-5][0-9])\b/g, '$1:$2');
-  return s;
-}
-  // 1. Универсальная обработка системных команд
-function handleSystemOrUtilityCommand(raw) {
-  const low = raw.toLowerCase().trim();
-  const sys = window.AndroidSystem;
-
-  // Поиск внутри ВК (любой порядок слов: «в группу ВК ...», «в ВК в группу ...», «найди в ВК ...»)
-  const vkSearchMatch = low.match(/(?:вк|вконтакте|контакте).*?(?:группу|паблик|сообщество|найди|поищи|поиск|страницу)\s+(.+)/i)
-                     || low.match(/(?:группу|паблик|сообщество)\s+(?:в\s+)?(?:вк|вконтакте|контакте)\s+(.+)/i)
-                     || low.match(/(?:найди|поищи|открой)\s+(?:в\s+)?(?:вк|вконтакте)\s+(.+)/i);
-  if (vkSearchMatch && vkSearchMatch[1]) {
-    const queryRaw = vkSearchMatch[1].trim();
-    const q = encodeURIComponent(queryRaw);
-    const vkUrl = `vk://https://vk.com{q}&c%5Bsection%5D=communities`;
-    const webUrl = `https://vk.com{q}&c%5Bsection%5D=communities`;
-    if (sys && sys.openUrl) {
-      if (!sys.openUrl(vkUrl)) sys.openUrl(webUrl);
+      items = JSON.parse(localStorage.getItem('vs_items_v2') || '[]');
+    } catch (e) {
+      items = [];
     }
-    transcriptEl.innerHTML = `🔎 Ищу в ВК: <span>${queryRaw}</span>`;
-    speakText(`Ищу в ВКонтакте ${queryRaw}`);
-    return true;
-  }
+    function saveItems() {
+      try {
+        localStorage.setItem('vs_items_v2', JSON.stringify(items));
+      } catch (e) {}
+    }
+    function getPlugins() {
+      const cap = window.Capacitor || {};
+      const plugins = cap.Plugins || {};
+      return {
+        SR: plugins.SpeechRecognition || null,
+        TTS: plugins.TextToSpeech || null,
+        LN: plugins.LocalNotifications || null,
+        Sys: window.AndroidSystem || null
+      };
+    }
+    function setStatus(msg, isErr) {
+      const el = document.getElementById('voiceStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isErr ? '#f87171' : '#e5e7eb';
+    }
+    function setMicUI(active) {
+      isListening = active;
+      const btn = document.getElementById('micBtn');
+      if (!btn) return;
+      if (active) btn.classList.add('listening');
+      else btn.classList.remove('listening');
+    }
 
-  // Поиск в YouTube
-  const ytSearchMatch = low.match(/(?:ютуб|youtube|ютьюб).*?(?:найди|поищи|включи|покажи)\s+(.+)/i)
-                     || low.match(/(?:найди|поищи|включи)\s+(?:на\s+ютубе|в\s+ютубе|на\s+youtube)\s+(.+)/i);
-  if (ytSearchMatch && ytSearchMatch[1]) {
-    const q = encodeURIComponent(ytSearchMatch[1].trim());
-    if (sys && sys.openUrl) sys.openUrl(`https://youtube.com{q}`);
-    transcriptEl.innerHTML = `▶️ Ищу на YouTube: <span>${ytSearchMatch[1].trim()}</span>`;
-    speakText(`Ищу на Ютубе ${ytSearchMatch[1].trim()}`);
-    return true;
-  }
-
-  // Поиск в интернете
-  const webSearchMatch = low.match(/(?:найди|поищи|загугли|погугли)\s+(?:в\s+интернете|в\s+сети|в\s+браузере|в\s+яндексе|в\s+гугле)?\s*(.+)/i);
-  if (webSearchMatch && webSearchMatch[1] && !/(?:музыку|трек|песню)/i.test(webSearchMatch[1])) {
-    const q = encodeURIComponent(webSearchMatch[1].trim());
-    if (sys && sys.openUrl) sys.openUrl(`https://ya.ru{q}`);
-    transcriptEl.innerHTML = `🌐 Ищу в сети: <span>${webSearchMatch[1].trim()}</span>`;
-    speakText(`Ищу ${webSearchMatch[1].trim()}`);
-    return true;
-  }
-
-  // Управление музыкой (если не указано конкретное название плеера)
-  if (/^(?:включи|вруби|запусти|поставь|воспроизведи|играй|продолжи|возобнови)\s*(?:музыку|музон|трек|песню|плейлист)$|(?:зайди|открой)\s+(?:в\s+)?(?:плеер|музыку)$/i.test(low)) {
-    if (sys && sys.mediaAction) sys.mediaAction('play');
-    transcriptEl.innerHTML = '▶️ <span>Открываю плеер и включаю музыку</span>';
-    speakText('Включаю музыку');
-    return true;
-  }
-
-  if (/(?:останови|выключи|поставь\s*на\s*паузу|убери|приостанови)\s*(?:музыку|музон|трек|песню|песни|плеер|звук)?|пауза/i.test(low)) {
-    if (sys && sys.mediaAction) sys.mediaAction('pause');
-    transcriptEl.innerHTML = '⏸️ <span>Ставлю на паузу</span>';
-    speakText('Пауза');
-    return true;
-  }
-
-  if (/(?:следующий|следующая|дальше|переключи|вперед|вперёд|пропусти|другой|другую)\s*(?:трек|песня|песню|композицию)?/i.test(low)) {
-    if (sys && sys.mediaAction) sys.mediaAction('next');
-    transcriptEl.innerHTML = '⏭️ <span>Следующий трек</span>';
-    speakText('Следующий трек');
-    return true;
-  }
-
-  if (/(?:предыдущий|предыдущая|назад|верни|прошлый|прошлую)\s*(?:трек|песня|песню)?/i.test(low)) {
-    if (sys && sys.mediaAction) sys.mediaAction('prev');
-    transcriptEl.innerHTML = '⏮️ <span>Предыдущий трек</span>';
-    speakText('Предыдущий трек');
-    return true;
-  }
-
-  // Универсальный запуск ЛЮБОГО приложения (включая «зайди в плеер киловат» -> ищет «киловат»)
-  const appMatch = low.match(/(?:открой|запусти|зайди\s*в|зайти\s*в|перейди\s*в|загляни\s*в|включи|вруби|покажи)\s+(.+)/i);
-  if (appMatch) {
-    let appName = appMatch[1].trim()
-      .replace(/^(?:приложение|программу|прогу|игру|плеер)\s+/i, '')
-      .trim();
-
-    const apps = [
-      { keys: ['телеграм', 'телегу', 'telegram', 'тг'], pkgs: ['org.telegram.messenger', 'org.telegram.messenger.web'], title: 'Telegram' },
-      { keys: ['ватсап', 'ватсапп', 'whatsapp', 'вотсап'], pkgs: ['com.whatsapp', 'com.whatsapp.w4b'], title: 'WhatsApp' },
-      { keys: ['ютуб', 'youtube', 'ютьюб'], pkgs: ['com.google.android.youtube', 'app.revanced.android.youtube'], title: 'YouTube' },
-      { keys: ['яндекс музыку', 'музыку яндекс'], pkgs: ['ru.yandex.music'], title: 'Яндекс Музыку' },
-      { keys: ['вк музыку', 'музыку вк'], pkgs: ['com.vk.music', 'com.uma.musicvk'], title: 'VK Музыку' },
-      { keys: ['вконтакте', 'вк', 'контакт'], pkgs: ['com.vkontakte.android', 'com.vtosters.android'], title: 'ВКонтакте' },
-      { keys: ['спотифай', 'spotify'], pkgs: ['com.spotify.music'], title: 'Spotify' },
-      { keys: ['навигатор', 'яндекс навигатор'], pkgs: ['ru.yandex.yandexnavi', 'ru.yandex.yandexmaps'], title: 'Навигатор' },
-      { keys: ['карты', 'яндекс карты', 'гугл карты'], pkgs: ['ru.yandex.yandexmaps', 'com.google.android.apps.maps'], title: 'Карты' },
-      { keys: ['камеру', 'камера'], pkgs: ['com.android.camera', 'com.android.camera2', 'com.sec.android.app.camera'], title: 'Камеру' },
-      { keys: ['настройки', 'параметры'], pkgs: ['com.android.settings'], title: 'Настройки' },
-      { keys: ['браузер', 'хром', 'chrome', 'интернет'], pkgs: ['com.android.chrome', 'com.yandex.browser'], title: 'Браузер' }
-    ];
-
-    for (const item of apps) {
-      if (item.keys.some(k => appName.includes(k))) {
-        let opened = false;
-        if (sys && sys.launchApp) {
-          for (const p of item.pkgs) {
-            if (sys.launchApp(p)) { opened = true; break; }
+                  async function speak(text) {
+      if (!text) return;
+      const { TTS } = getPlugins();
+      try {
+        if (TTS && typeof TTS.speak === 'function') {
+          await TTS.speak({ text: text, lang: 'ru-RU', rate: 1.05, pitch: 1.0, volume: 1.0 });
+          return;
+        }
+      } catch (e) {}
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ru-RU';
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+    async function toggleVoice() {
+      const { SR } = getPlugins();
+      if (!SR) {
+        startWebFallback();
+        return;
+      }
+      if (isListening) {
+        try { await SR.stop(); } catch (e) {}
+        setMicUI(false);
+        setStatus('Остановлено', false);
+        return;
+      }
+      try {
+        setStatus('Запрос доступа к микрофону...', false);
+        if (typeof SR.requestPermissions === 'function') {
+          const perm = await SR.requestPermissions();
+          if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') {
+            setStatus('Нет разрешения на микрофон!', true);
+            return;
           }
         }
-        if (opened) {
-          transcriptEl.innerHTML = `🚀 Открываю <span>${item.title}</span>`;
-          speakText(`Открываю ${item.title}`);
+        setMicUI(true);
+        setStatus('Слушаю... Говорите', false);
+        const res = await SR.start({
+          language: 'ru-RU',
+          maxResults: 1,
+          prompt: 'Говорите команду...',
+          partialResults: false,
+          popup: false
+        });
+        setMicUI(false);
+        const spoken = (res && res.matches && res.matches[0]) ? res.matches[0] : '';
+        if (spoken) {
+          setStatus('Распознано: «' + spoken + '»', false);
+          handleCommand(spoken);
+        } else {
+          setStatus('Ничего не услышал. Нажми ещё раз', false);
+        }
+      } catch (err) {
+        setMicUI(false);
+        const msg = (err && err.message) ? err.message : String(err);
+        setStatus('Ошибка речи: ' + msg, true);
+      }
+    }
+
+                  function startWebFallback() {
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) {
+        setStatus('Плагин речи не найден на устройстве', true);
+        return;
+      }
+      try {
+        const r = new Rec();
+        r.lang = 'ru-RU';
+        r.interimResults = false;
+        setMicUI(true);
+        setStatus('Слушаю (Web)...', false);
+        r.onresult = (e) => {
+          setMicUI(false);
+          const txt = e.results[0][0].transcript;
+          setStatus('Распознано: «' + txt + '»', false);
+          handleCommand(txt);
+        };
+        r.onerror = (e) => {
+          setMicUI(false);
+          setStatus('Ошибка Web-речи: ' + e.error, true);
+        };
+        r.onend = () => setMicUI(false);
+        r.start();
+      } catch (e) {
+        setMicUI(false);
+        setStatus('Сбой запуска микрофона', true);
+      }
+    }
+    function parseRussianTime(text) {
+      const now = new Date();
+      let target = null;
+      let clean = text;
+      const inMin = clean.match(/через\s+(\d+)\s*(?:минут\w*|мин)/i);
+      const inHour = clean.match(/через\s+(\d+)\s*(?:час\w*|ч)/i);
+      const inHalf = clean.match(/через\s+полчаса/i);
+      if (inMin) {
+        target = new Date(now.getTime() + parseInt(inMin[1], 10) * 60000);
+        clean = clean.replace(inMin[0], '');
+      } else if (inHour) {
+        target = new Date(now.getTime() + parseInt(inHour[1], 10) * 3600000);
+        clean = clean.replace(inHour[0], '');
+      } else if (inHalf) {
+        target = new Date(now.getTime() + 30 * 60000);
+        clean = clean.replace(inHalf[0], '');
+      }
+      const exact = clean.match(/(?:в|на)\s+(\d{1,2})[:.\s-](\d{2})/i) || clean.match(/(?:в|на)\s+(\d{1,2})\s*(?:утра|вечера|дня|ночи|час\w*)?/i);
+      if (exact) {
+        let h = parseInt(exact[1], 10);
+        const m = exact[2] ? parseInt(exact[2], 10) : 0;
+        if (/вечера|дня/i.test(exact[0]) && h < 12) h += 12;
+        if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+          target = target || new Date(now);
+          target.setHours(h, m, 0, 0);
+          clean = clean.replace(exact[0], '');
+        }
+      }
+      if (/завтра/i.test(clean)) {
+        target = target || new Date(now);
+        target.setDate(target.getDate() + 1);
+        clean = clean.replace(/завтра/gi, '');
+      } else if (/послезавтра/i.test(clean)) {
+        target = target || new Date(now);
+        target.setDate(target.getDate() + 2);
+        clean = clean.replace(/послезавтра/gi, '');
+      } else if (target && target <= now && !inMin && !inHour && !inHalf) {
+        target.setDate(target.getDate() + 1);
+      }
+      return { date: target, cleanText: clean.replace(/\s+/g, ' ').trim() };
+    }
+
+                  function handleSystemCommands(raw) {
+      const low = raw.toLowerCase().trim();
+      const { Sys } = getPlugins();
+      if (/^(?:включи|запусти|поставь)\s+музык/i.test(low) || low === 'музыка' || low === 'плей') {
+        if (Sys && Sys.mediaAction) Sys.mediaAction('play');
+        speak('Включаю музыку');
+        return true;
+      }
+      if (/^(?:пауза|стоп|останови\s+музыку|выключи\s+музыку)/i.test(low)) {
+        if (Sys && Sys.mediaAction) Sys.mediaAction('pause');
+        speak('Ставлю на паузу');
+        return true;
+      }
+      if (/^(?:следующий|дальше|переключи\s+трек|впер[её]д)/i.test(low)) {
+        if (Sys && Sys.mediaAction) Sys.mediaAction('next');
+        speak('Следующий трек');
+        return true;
+      }
+      if (/^(?:предыдущий|назад|прошлый\s+трек)/i.test(low)) {
+        if (Sys && Sys.mediaAction) Sys.mediaAction('prev');
+        speak('Предыдущий трек');
+        return true;
+      }
+      const callMatch = low.match(/^(?:позвони|набери)\s+(.+)/i);
+      if (callMatch) {
+        const target = callMatch[1].trim();
+        const digits = target.replace(/[^\d+]/g, '');
+        if (Sys && Sys.openDialer) Sys.openDialer(digits);
+        speak('Открываю звонилку');
+        return true;
+      }
+      const openMatch = low.match(/^(?:открой|запусти)\s+(.+)/i);
+      if (openMatch) {
+        const appName = openMatch[1].trim();
+        const sites = {
+          'вк': 'https://vk.com', 'вконтакте': 'https://vk.com',
+          'ютуб': 'https://youtube.com', 'youtube': 'https://youtube.com',
+          'яндекс': 'https://ya.ru', 'погода': 'https://yandex.ru'
+        };
+        if (Sys && Sys.launchAppByName && Sys.launchAppByName(appName)) {
+          speak('Запускаю ' + appName);
+          return true;
+        }
+        if (sites[appName] && Sys && Sys.openUrl) {
+          Sys.openUrl(sites[appName]);
+          speak('Открываю ' + appName);
+          return true;
+        }
+        if (Sys && Sys.openUrl) {
+          Sys.openUrl('https://yandex.ru' + encodeURIComponent(appName));
+          speak('Ищу ' + appName);
           return true;
         }
       }
+      return false;
     }
 
-    if (appName && sys && sys.launchAppByName && sys.launchAppByName(appName)) {
-      transcriptEl.innerHTML = `🚀 Открываю <span>${appName}</span>`;
-      speakText(`Открываю ${appName}`);
-      return true;
+                  function handleCommand(raw) {
+      if (!raw) return;
+      if (handleSystemCommands(raw)) return;
+      const low = raw.toLowerCase().trim();
+      if (/^(?:план\s+дня|что\s+на\s+сегодня|расскажи\s+план)/i.test(low)) {
+        readDailyPlan();
+        return;
+      }
+      const expMatch = low.match(/^(?:расход|потратил|трата|купил\s+на)\s+(\d+)\s*(?:руб\w*|р)?\s*(.*)/i);
+      if (expMatch) {
+        const amt = parseFloat(expMatch[1]);
+        const desc = (expMatch[2] || 'Расход').trim();
+        addItem('expense', desc, amt, null);
+        speak('Записал расход ' + amt + ' рублей: ' + desc);
+        return;
+      }
+      const incMatch = low.match(/^(?:доход|получил|заработал|пришло)\s+(\d+)\s*(?:руб\w*|р)?\s*(.*)/i);
+      if (incMatch) {
+        const amt = parseFloat(incMatch[1]);
+        const desc = (incMatch[2] || 'Доход').trim();
+        addItem('income', desc, amt, null);
+        speak('Записал доход ' + amt + ' рублей: ' + desc);
+        return;
+      }
+      const noteMatch = low.match(/^(?:заметка|запиши|запомни)\s+(.+)/i);
+      if (noteMatch) {
+        const txt = noteMatch[1].trim();
+        addItem('notes', txt, 0, null);
+        speak('Заметка сохранена');
+        return;
+      }
+      let taskRaw = raw.replace(/^(?:напомни|задача|добавь\s+задачу)\s+/i, '').trim();
+      const parsed = parseRussianTime(taskRaw);
+      const finalText = parsed.cleanText || taskRaw;
+      const ts = parsed.date ? parsed.date.getTime() : null;
+      addItem('tasks', finalText, 0, ts);
+      if (ts) {
+        const tStr = parsed.date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        speak('Поставил напоминание на ' + tStr + ': ' + finalText);
+      } else {
+        speak('Задача добавлена: ' + finalText);
+      }
     }
-  }
-    // Звонок по номеру
-  const callMatch = low.match(/(?:позвони|набери)\s+([\d\s\-()+]{5,})/i);
-  if (callMatch) {
-    const phone = callMatch[1].replace(/[^\d+]/g, '');
-    if (sys && sys.openDialer) sys.openDialer(phone);
-    else window.location.href = 'tel:' + phone;
-    transcriptEl.innerHTML = `📞 Набираю <span>${phone}</span>`;
-    speakText('Открываю набор номера');
-    return true;
-  }
 
-  // Голосовой калькулятор (проценты)
-  const pctMatch = low.match(/(?:сколько\s+будет|посчитай)?\s*(\d+(?:[.,]\d+)?)\s*процента?\s*(?:от|из)\s*(\d+(?:[.,]\d+)?)/i);
-  if (pctMatch) {
-    const p = parseFloat(pctMatch[1].replace(',', '.'));
-    const base = parseFloat(pctMatch[2].replace(',', '.'));
-    const res = Math.round((base * p / 100) * 100) / 100;
-    transcriptEl.innerHTML = `🧮 ${p}% от ${base} = <span>${res}</span>`;
-    speakText(`Будет ${res}`);
-    return true;
-  }
+                  function addItem(type, text, amount, dueTime) {
+      const id = Date.now() + Math.floor(Math.random() * 1000);
+      const item = {
+        id: id,
+        type: type,
+        text: text,
+        amount: amount || 0,
+        dueTime: dueTime || null,
+        done: false,
+        createdAt: Date.now()
+      };
+      items.unshift(item);
+      saveItems();
+      if (type === 'expense' || type === 'income') switchTab('finance');
+      else switchTab(type);
+      if (dueTime && dueTime > Date.now()) {
+        scheduleReminder(item);
+      }
+    }
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(el => {
+        el.classList.toggle('active', el.dataset.tab === tab);
+      });
+      renderItems();
+    }
+    async function scheduleReminder(item) {
+      const { LN } = getPlugins();
+      if (!LN || !item.dueTime) return;
+      try {
+        if (typeof LN.requestPermissions === 'function') {
+          await LN.requestPermissions();
+        }
+        await LN.schedule({
+          notifications: [{
+            id: item.id % 2147483640,
+            title: '🔔 Голосовое напоминание',
+            body: item.text,
+            schedule: { at: new Date(item.dueTime), allowWhileIdle: true },
+            sound: null,
+            extra: { itemId: item.id }
+          }]
+        });
+      } catch (e) {}
+    }
 
-  // Голосовой калькулятор (арифметика)
-  const calcMatch = low.match(/(?:сколько\s+будет|посчитай)?\s*(\d+(?:[.,]\d+)?)\s*(плюс|\+|минус|\-|умножить\s*на|умножить|х|\*|разделить\s*на|разделить|делить\s*на|\/)\s*(\d+(?:[.,]\d+)?)/i);
-  if (calcMatch) {
-    const a = parseFloat(calcMatch[1].replace(',', '.'));
-    const op = calcMatch[2];
-    const b = parseFloat(calcMatch[3].replace(',', '.'));
-    let res = 0;
-    if (/плюс|\+/.test(op)) res = a + b;
-    else if (/минус|\-/.test(op)) res = a - b;
-    else if (/умнож|х|\*/.test(op)) res = a * b;
-    else if (/дел|\//.test(op)) res = b !== 0 ? Math.round((a / b) * 100) / 100 : 'ошибка деления на ноль';
-    transcriptEl.innerHTML = `🧮 Результат: <span>${res}</span>`;
-    speakText(`Будет ${res}`);
-    return true;
-  }
 
-  return false;
-}
+                  function completeItem(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      it.done = true;
+      saveItems();
+      renderItems();
+      speak('Выполнено');
+    }
+    function restoreItem(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      it.done = false;
+      saveItems();
+      renderItems();
+    }
+    function snoozeItem(id, mins) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      const base = (it.dueTime && it.dueTime > Date.now()) ? it.dueTime : Date.now();
+      it.dueTime = base + mins * 60000;
+      it.done = false;
+      saveItems();
+      scheduleReminder(it);
+      renderItems();
+      speak('Перенёс на ' + mins + ' минут');
+    }
+    function deleteItem(id) {
+      items = items.filter(x => x.id !== id);
+      saveItems();
+      renderItems();
+    }
 
-// 2. Умный маршрутизатор: Финансы / Заметка / Напоминание с повтором
-function processSmartPhrase(raw) {
-  const text = raw.trim();
-  if (!text) return;
 
-  if (handleSystemOrUtilityCommand(text)) return;
+                  function readDailyPlan() {
+      const activeTasks = items.filter(x => x.type === 'tasks' && !x.done);
+      if (activeTasks.length === 0) {
+        setStatus('На сегодня активных задач нет', false);
+        speak('На сегодня активных задач нет. Всё чисто!');
+        return;
+      }
+      const lines = activeTasks.map((t, idx) => {
+        if (t.dueTime) {
+          const d = new Date(t.dueTime);
+          const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          return (idx + 1) + '. В ' + timeStr + ': ' + t.text;
+        }
+        return (idx + 1) + '. ' + t.text;
+      });
+      const speechText = 'План на сегодня. Задач: ' + activeTasks.length + '. ' + lines.join('. ');
+      setStatus('Озвучиваю план (' + activeTasks.length + ' задач)...', false);
+      speak(speechText);
+    }
 
-  // Финансы
-  const finMatch = text.match(/^(?:запиши\s+)?(расход|потратил|трата|доход|получил|приход|заработал)\s+(\d+(?:[.,]\d+)?)\s*(.*)$/i);
-  if (finMatch) {
-    const isIncome = /доход|получил|приход|заработал/i.test(finMatch[1]);
-    const amount = parseFloat(finMatch[2].replace(',', '.'));
-    let title = (finMatch[3] || '').trim() || (isIncome ? 'Доход' : 'Расход');
-    title = title.charAt(0).toUpperCase() + title.slice(1);
 
-    finances.unshift({
-      id: Date.now(),
-      type: isIncome ? 'in' : 'out',
-      amount: amount,
-      title: title,
-      date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+                  function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+    function renderItems() {
+      const list = document.getElementById('itemsList');
+      const finBar = document.getElementById('financeSummary');
+      if (!list) return;
+      if (currentTab === 'finance') {
+        const finItems = items.filter(x => (x.type === 'expense' || x.type === 'income') && !x.done);
+        let inc = 0, exp = 0;
+        finItems.forEach(x => {
+          if (x.type === 'income') inc += Number(x.amount || 0);
+          else exp += Number(x.amount || 0);
+        });
+        finBar.style.display = 'flex';
+        finBar.innerHTML = '<span style="color:#34d399">+' + inc + ' ₽</span>' +
+          '<span>Баланс: ' + (inc - exp) + ' ₽</span>' +
+          '<span style="color:#f87171">-' + exp + ' ₽</span>';
+      } else {
+        finBar.style.display = 'none';
+      }
+      const filtered = items.filter(x => {
+        if (currentTab === 'archive') return x.done;
+        if (currentTab === 'finance') return (x.type === 'expense' || x.type === 'income') && !x.done;
+        return x.type === currentTab && !x.done;
+      });
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="hint" style="margin-top:24px;">Здесь пока пусто</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(it => buildCardHtml(it)).join('');
+    }
+
+
+
+                  function buildCardHtml(it) {
+      let badge = 'Задача';
+      if (it.type === 'notes') badge = 'Заметка';
+      if (it.type === 'expense') badge = 'Расход -' + it.amount + ' ₽';
+      if (it.type === 'income') badge = 'Доход +' + it.amount + ' ₽';
+      let timeLabel = '';
+      if (it.dueTime) {
+        const d = new Date(it.dueTime);
+        timeLabel = '⏰ ' + d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) +
+          ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      }
+      let btns = '';
+      if (!it.done) {
+        btns += '<button class="btn-sm btn-done" onclick="completeItem(' + it.id + ')">✅ Выполнено</button>';
+        if (it.type === 'tasks') {
+          btns += '<button class="btn-sm" onclick="snoozeItem(' + it.id + ', 15)">+15 мин</button>';
+          btns += '<button class="btn-sm" onclick="snoozeItem(' + it.id + ', 60)">+1 час</button>';
+        }
+        btns += '<button class="btn-sm" onclick="speak(' + JSON.stringify(it.text) + ')">🔊 Озвучить</button>';
+      } else {
+        btns += '<button class="btn-sm" onclick="restoreItem(' + it.id + ')">↩ Вернуть</button>';
+      }
+      btns += '<button class="btn-sm btn-del" onclick="deleteItem(' + it.id + ')">🗑</button>';
+      return '<div class="card">' +
+        '<div class="card-top"><span class="badge">' + badge + '</span><span>' + timeLabel + '</span></div>' +
+        '<div class="card-text">' + escapeHtml(it.text) + '</div>' +
+        '<div class="card-actions">' + btns + '</div></div>';
+    }
+
+
+
+      function openModal() {
+      editId = null;
+      document.getElementById('itemText').value = '';
+      document.getElementById('itemAmount').value = '';
+      document.getElementById('itemTime').value = '';
+      document.getElementById('itemModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('itemModal').classList.remove('open');
+    }
+    function saveModalItem() {
+      const type = document.getElementById('itemType').value;
+      const text = document.getElementById('itemText').value.trim();
+      const amount = parseFloat(document.getElementById('itemAmount').value) || 0;
+      const timeVal = document.getElementById('itemTime').value;
+      if (!text) return;
+      const dueTime = timeVal ? new Date(timeVal).getTime() : null;
+      addItem(type, text, amount, dueTime);
+      closeModal();
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      renderItems();
+      const { LN } = getPlugins();
+      if (LN && typeof LN.requestPermissions === 'function') {
+        LN.requestPermissions().catch(() => {});
+      }
     });
-    saveAll();
-    setTab('fin', document.querySelectorAll('.tab')[2]);
-    transcriptEl.innerHTML = `💰 ${isIncome ? 'Доход' : 'Расход'} <span>${amount} ₽</span>: ${title}`;
-    speakText(`Записала ${isIncome ? 'доход' : 'расход'} ${amount} рублей: ${title}`);
-    return;
-  }
-
-  // Явная заметка
-  const explicitNote = text.match(/^(?:заметка|идея|запиши|записать|запиши\s+мысль)[:\s,\-]+(.+)$/i);
-  if (explicitNote) {
-    const noteText = explicitNote[1].trim();
-    saveNoteItem(noteText);
-    return;
-  }
-
-  const parsed = parseVoiceCommand(text);
-
-  if (!parsed.hasExplicitTime && !/^(?:напомни|будильник|поставь\s+напоминание)/i.test(text)) {
-    saveNoteItem(parsed.text);
-    return;
-  }
-
-  tasks.push(parsed.task);
-  tasks.sort((a, b) => a.time - b.time);
-  saveAll();
-  scheduleNativeAlarm(parsed.task);
-
-  const timeStr = formatTaskTime(parsed.task.time);
-  const repLabel = parsed.task.repeat ? ` (${parsed.task.repeatLabel})` : '';
-  transcriptEl.innerHTML = `✅ Напомню <span>${timeStr}${repLabel}</span>:<br><b>${parsed.task.text}</b>`;
-  speakText(`Записала. Напомню ${timeStr}: ${parsed.task.text}`);
-}
-
-function saveNoteItem(rawNote) {
-  const cleanNote = rawNote.charAt(0).toUpperCase() + rawNote.slice(1);
-  notes.unshift({
-    id: Date.now(),
-    text: cleanNote,
-    date: new Date().toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-  });
-  saveAll();
-  setTab('notes', document.querySelectorAll('.tab')[1]);
-  transcriptEl.innerHTML = `📝 Сохранила заметку:<br><span>${cleanNote}</span>`;
-  speakText('Записала в заметки: ' + cleanNote);
-  }
-  function parseVoiceCommand(raw) {
-  let text = raw.trim();
-  const now = new Date();
-  let target = new Date(now.getTime());
-  let clean = normalizeSpokenNumbers(text);
-  let timeSet = false;
-  let daySet = false;
-  let repeat = null;
-  let repeatLabel = '';
-
-  if (/каждый\s+день|ежедневно/i.test(clean)) {
-    repeat = 'daily';
-    repeatLabel = 'каждый день';
-    clean = clean.replace(/каждый\s+день|ежедневно/i, '');
-  } else {
-    const repDays = [
-      { re: /кажд(?:ое|ый)\s+воскресенье/i, d: 0, lbl: 'по вс' },
-      { re: /каждый\s+понедельник/i, d: 1, lbl: 'по пн' },
-      { re: /каждый\s+вторник/i, d: 2, lbl: 'по вт' },
-      { re: /каждую\s+среду/i, d: 3, lbl: 'по ср' },
-      { re: /каждый\s+четверг/i, d: 4, lbl: 'по чт' },
-      { re: /каждую\s+пятницу/i, d: 5, lbl: 'по пт' },
-      { re: /каждую\s+субботу/i, d: 6, lbl: 'по сб' }
-    ];
-    for (const item of repDays) {
-      if (item.re.test(clean)) {
-        repeat = 'weekly';
-        repeatLabel = item.lbl;
-        let diff = (item.d - now.getDay() + 7) % 7;
-        target.setDate(now.getDate() + diff);
-        clean = clean.replace(item.re, '');
-        daySet = true;
-        break;
-      }
-    }
-  }
-
-  const wordNumMap = {
-    'ноль': 0, 'один': 1, 'одну': 1, 'час': 1, 'два': 2, 'две': 2,
-    'три': 3, 'четыре': 4, 'пять': 5, 'шесть': 6, 'семь': 7, 'восемь': 8,
-    'девять': 9, 'десять': 10, 'одиннадцать': 11, 'двенадцать': 12,
-    'тринадцать': 13, 'пятнадцать': 15, 'шестнадцать': 16,
-    'семнадцать': 17, 'восемнадцать': 18, 'девятнадцать': 19,
-    'двадцать': 20, 'тридцать': 30, 'сорок': 40, 'пятьдесят': 50
-  };
-
-  if (/через\s+полтора\s+часа/i.test(clean)) {
-    target = new Date(now.getTime() + 90 * 60000);
-    clean = clean.replace(/через\s+полтора\s+часа/i, '');
-    timeSet = true; daySet = true;
-  } else if (/через\s+полчаса/i.test(clean)) {
-    target = new Date(now.getTime() + 30 * 60000);
-    clean = clean.replace(/через\s+полчаса/i, '');
-    timeSet = true; daySet = true;
-  } else {
-    const relMin = clean.match(/через\s+(\d+|одну|две|три|четыре|пять|шесть|семь|восемь|девять|десять|пятнадцать|двадцать|тридцать|сорок|пятьдесят)\s*минут[уы]?/i);
-    const relHour = clean.match(/через\s+(\d+|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять)?\s*час(?:а|ов)?/i);
-
-    if (relMin) {
-      const m = parseInt(relMin[1], 10) || wordNumMap[relMin[1].toLowerCase()] || 10;
-      target = new Date(now.getTime() + m * 60000);
-      clean = clean.replace(relMin[0], '');
-      timeSet = true; daySet = true;
-    } else if (relHour) {
-      const rawH = relHour[1] ? relHour[1].toLowerCase() : '1';
-      const h = parseInt(rawH, 10) || wordNumMap[rawH] || 1;
-      target = new Date(now.getTime() + h * 3600000);
-      clean = clean.replace(relHour[0], '');
-      timeSet = true; daySet = true;
-    }
-  }
-
-  if (!daySet) {
-    if (/послезавтра/i.test(clean)) {
-      target.setDate(now.getDate() + 2);
-      clean = clean.replace(/послезавтра/i, '');
-      daySet = true;
-    } else if (/завтра/i.test(clean)) {
-      target.setDate(now.getDate() + 1);
-      clean = clean.replace(/завтра/i, '');
-      daySet = true;
-    } else if (/сегодня/i.test(clean)) {
-      clean = clean.replace(/сегодня/i, '');
-      daySet = true;
-    } else {
-      const days = [
-        { re: /\bвоскресенье/i, d: 0 },
-        { re: /\bпонедельник/i, d: 1 },
-        { re: /\b(?:во\s+)?вторник/i, d: 2 },
-        { re: /\bсреду/i, d: 3 },
-        { re: /\bчетверг/i, d: 4 },
-        { re: /\bпятницу/i, d: 5 },
-        { re: /\bсубботу/i, d: 6 }
-      ];
-      for (const item of days) {
-        if (item.re.test(clean)) {
-          let diff = (item.d - now.getDay() + 7) % 7;
-          if (diff === 0) diff = 7;
-          target.setDate(now.getDate() + diff);
-          clean = clean.replace(item.re, '');
-          daySet = true;
-          break;
-        }
-      }
-    }
-  }
-
-  if (!timeSet) {
-    if (/\bполдень/i.test(clean)) {
-      target.setHours(12, 0, 0, 0);
-      clean = clean.replace(/\bполдень/i, '');
-      timeSet = true;
-    } else if (/\bполночь/i.test(clean)) {
-      target.setHours(0, 0, 0, 0);
-      if (!daySet) target.setDate(target.getDate() + 1);
-      clean = clean.replace(/\bполночь/i, '');
-      timeSet = true;
-    } else {
-      const timeMatch =
-        clean.match(/(?:в\s+)?(\d{1,2}):(\d{2})(?:\s*(утра|дня|вечера|ночи))?/i) ||
-        clean.match(/\bв\s+(\d{1,2}|один|час|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|двадцать\s+один|двадцать\s+два|двадцать\s+три)(?:\s*час(?:а|ов)?)?(?:\s*(утра|дня|вечера|ночи))?/i) ||
-        clean.match(/\b(\d{1,2})\b/i);
-
-      if (timeMatch) {
-        const rawHour = timeMatch[1].toLowerCase();
-        let hh = /^\d+$/.test(rawHour) ? parseInt(rawHour, 10) : (wordNumMap[rawHour] ?? -1);
-        let mm = (timeMatch[2] && /^\d+$/.test(timeMatch[2])) ? parseInt(timeMatch[2], 10) : 0;
-        const part = (timeMatch[3] || '').toLowerCase();
-
-        if (part === 'вечера' || part === 'дня') {
-          if (hh >= 1 && hh < 12) hh += 12;
-        } else if (part === 'ночи') {
-          if (hh === 12) hh = 0;
-        }
-
-        if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
-          target.setHours(hh, mm, 0, 0);
-          if (!daySet && target.getTime() <= now.getTime()) {
-            target.setDate(target.getDate() + 1);
-          }
-          clean = clean.replace(timeMatch[0], '');
-          timeSet = true;
-        }
-      }
-    }
-  }
-
-  const hasExplicitTime = timeSet || daySet || Boolean(repeat);
-
-  if (!timeSet) {
-    if (daySet) target.setHours(10, 0, 0, 0);
-    else target = new Date(now.getTime() + 3600000);
-  }
-
-  clean = clean
-    .replace(/^(?:\s*(?:секретарь|секретарша|пожалуйста|напомни\s+мне?|запиши|поставь\s+напоминание|нужно|надо)\s*)+/i, '')
-    .replace(/^(?:что\s+)?(?:нужно|надо)\s+/i, '')
-    .replace(/\s+/g, ' ')
-    .replace(/^[,.\-:;\s]+|[,.\-:;\s]+$/g, '')
-    .trim();
-
-  if (!clean) clean = text;
-  clean = clean.charAt(0).toUpperCase() + clean.slice(1);
-
-  return {
-    hasExplicitTime,
-    text: clean,
-    task: {
-      id: Date.now() + Math.floor(Math.random() * 1000),
-      text: clean,
-      time: target.getTime(),
-      repeat,
-      repeatLabel,
-      done: false
-    }
-  };
-  }
-  function startListeningUI() {
-  isListening = true;
-  micStage.classList.add('listening');
-  micLabel.textContent = 'Слушаю...';
-  transcriptEl.innerHTML = '<span>Говори задачу, заметку или команду...</span>';
-}
-
-function stopListeningUI() {
-  isListening = false;
-  micStage.classList.remove('listening');
-  micLabel.textContent = 'Сказать';
-  try { if (recognition) recognition.stop(); } catch (e) {}
-}
-
-function formatTaskTime(ts) {
-  const d = new Date(ts);
-  const now = new Date();
-  const isToday = d.toDateString() === now.toDateString();
-  const tom = new Date(now); tom.setDate(now.getDate() + 1);
-  const isTom = d.toDateString() === tom.toDateString();
-
-  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  if (isToday) return 'Сегодня, ' + hm;
-  if (isTom) return 'Завтра, ' + hm;
-  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + hm;
-}
-
-function setTab(tab, btn) {
-  currentTab = tab;
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  renderAll();
-}
-
-function copyText(txt) {
-  navigator.clipboard?.writeText(txt).catch(() => {});
-  transcriptEl.innerHTML = '📋 <span>Скопировано в буфер обмена</span>';
-}
-
-function renderAll() {
-  const listEl = document.getElementById('taskList');
-  const finEl = document.getElementById('finSummary');
-  finEl.style.display = currentTab === 'fin' ? 'block' : 'none';
-
-  if (currentTab === 'notes') {
-    if (!notes.length) {
-      listEl.innerHTML = '<div class="empty">Заметок пока нет.<br>Скажи «Заметка купить струны» или любую фразу без времени.</div>';
-      return;
-    }
-    listEl.innerHTML = notes.map(n => {
-      const safe = n.text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-      return `<div class="task-card">
-        <div class="task-top">
-          <div class="task-time">📝 ${n.date}</div>
-          <div class="task-cat">Заметка</div>
-        </div>
-        <div class="task-text">${n.text}</div>
-        <div class="task-actions">
-          <button class="act-btn" onclick="copyText('${safe}')">📋 Копия</button>
-          <button class="act-btn" onclick="unlockAudio(); speakText('${safe}')">🔊</button>
-          <button class="act-btn del" onclick="notes = notes.filter(x => x.id !== ${n.id}); saveAll()">✕</button>
-        </div>
-      </div>`;
-    }).join('');
-    return;
-  }
-
-  if (currentTab === 'fin') {
-    const totalIn = finances.filter(f => f.type === 'in').reduce((s, f) => s + f.amount, 0);
-    const totalOut = finances.filter(f => f.type === 'out').reduce((s, f) => s + f.amount, 0);
-    const bal = totalIn - totalOut;
-    finEl.innerHTML = `<div class="fin-summary">
-      <div><div class="fin-box-lbl">Доход</div><div class="fin-box-val" style="color:var(--ok)">+${totalIn} ₽</div></div>
-      <div><div class="fin-box-lbl">Расход</div><div class="fin-box-val" style="color:var(--danger)">-${totalOut} ₽</div></div>
-      <div><div class="fin-box-lbl">Баланс</div><div class="fin-box-val" style="color:var(--gold-bright)">${bal} ₽</div></div>
-    </div>`;
-
-    if (!finances.length) {
-      listEl.innerHTML = '<div class="empty">Финансовых записей нет.<br>Скажи «Расход 1500 бензин» или «Доход 25000 концерт».</div>';
-      return;
-    }
-    listEl.innerHTML = finances.map(f => `
-      <div class="task-card">
-        <div class="task-top">
-          <div class="task-time" style="color:${f.type === 'in' ? 'var(--ok)' : 'var(--danger)'}">${f.type === 'in' ? '+' : '-'}${f.amount} ₽</div>
-          <div class="task-cat">${f.date}</div>
-        </div>
-        <div class="task-text">${f.title}</div>
-        <div class="task-actions">
-          <button class="act-btn del" onclick="finances = finances.filter(x => x.id !== ${f.id}); saveAll()">✕</button>
-        </div>
-      </div>`).join('');
-    return;
-  }
-
-  const now = Date.now();
-  const filtered = tasks.filter(t => currentTab === 'done' ? t.done : !t.done);
-  if (!filtered.length) {
-    listEl.innerHTML = '<div class="empty">Список задач пуст.<br>Нажми на сферу и продиктуй задачу со временем.</div>';
-    return;
-  }
-
-  listEl.innerHTML = filtered.map(t => {
-    const isUrgent = !t.done && (t.time - now < 15 * 60000);
-    const safeSpeak = t.text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    const repBadge = t.repeatLabel ? ` · 🔁 ${t.repeatLabel}` : '';
-    return `<div class="task-card ${isUrgent ? 'urgent' : ''} ${t.done ? 'done' : ''}">
-      <div class="task-top">
-        <div class="task-time">⏰ ${formatTaskTime(t.time)}${repBadge}</div>
-        <div class="task-cat">${t.repeat ? 'Повтор' : 'Напоминание'}</div>
-      </div>
-      <div class="task-text">${t.text}</div>
-      <div class="task-actions">
-        ${!t.done ? `<button class="act-btn ok" onclick="completeTask(${t.id})">✅ Готово</button>` : ''}
-        ${!t.done ? `<button class="act-btn" onclick="snoozeTask(${t.id}, 15)">+15 мин</button>` : ''}
-        ${!t.done ? `<button class="act-btn" onclick="snoozeTask(${t.id}, 60)">+1 час</button>` : ''}
-        <button class="act-btn" onclick="unlockAudio(); speakText('${safeSpeak}')">🔊</button>
-        <button class="act-btn del" onclick="deleteTask(${t.id})">✕</button>
-      </div>
-    </div>`;
-  }).join('');
-  }
-  function completeTask(id) {
-  const t = tasks.find(x => x.id === id);
-  if (!t) return;
-  if (t.repeat === 'daily') {
-    t.time += 86400000;
-    tasks.sort((a, b) => a.time - b.time);
-    scheduleNativeAlarm(t);
-  } else if (t.repeat === 'weekly') {
-    t.time += 7 * 86400000;
-    tasks.sort((a, b) => a.time - b.time);
-    scheduleNativeAlarm(t);
-  } else {
-    t.done = true;
-    cancelNativeAlarm(id);
-  }
-  saveAll();
-}
-
-function snoozeTask(id, mins) {
-  const t = tasks.find(x => x.id === id);
-  if (!t) return;
-  t.time = Math.max(Date.now(), t.time) + mins * 60000;
-  t.done = false;
-  tasks.sort((a, b) => a.time - b.time);
-  scheduleNativeAlarm(t);
-  saveAll();
-}
-
-function deleteTask(id) {
-  cancelNativeAlarm(id);
-  tasks = tasks.filter(x => x.id !== id);
-  saveAll();
-}
-
-setInterval(() => {
-  if (activeAlarmId) return;
-  const now = Date.now();
-  const due = tasks.find(t => !t.done && t.time <= now);
-  if (due) triggerAlarm(due);
-}, 1000);
-
-function triggerAlarm(task) {
-  activeAlarmId = task.id;
-  document.getElementById('alarmText').textContent = task.text;
-  document.getElementById('alarmModal').classList.add('show');
-  playChime();
-  setTimeout(() => speakText('Напоминание! ' + task.text), 650);
-}
-
-function repeatAlarmVoice() {
-  const t = tasks.find(x => x.id === activeAlarmId);
-  if (t) {
-    playChime();
-    setTimeout(() => speakText('Напоминание! ' + t.text), 650);
-  }
-}
-
-function finishAlarm() {
-  if (activeAlarmId) completeTask(activeAlarmId);
-  activeAlarmId = null;
-  document.getElementById('alarmModal').classList.remove('show');
-}
-
-function snoozeAlarm(mins) {
-  if (activeAlarmId) snoozeTask(activeAlarmId, mins);
-  activeAlarmId = null;
-  document.getElementById('alarmModal').classList.remove('show');
-}
-
-function speakBriefing() {
-  unlockAudio();
-  const active = tasks.filter(t => !t.done);
-  if (!active.length) {
-    speakText('На ближайшее время задач нет. Все чисто.');
-    return;
-  }
-  const summary = active.slice(0, 5).map(t => `${formatTaskTime(t.time)}: ${t.text}`).join('. ');
-  speakText(`Ваш план задач. Всего активных: ${active.length}. ${summary}`);
-}
-
-initNativeNotifications();
-renderAll();
-</script>
+  </script>
 </body>
 </html>
+
+
