@@ -47,7 +47,7 @@ jobs:
           <uses-permission android:name="android.permission.VIBRATE" />
           <application"""
           open(p, "w").write(s.replace("<application", add, 1))
-                    java_code = """package com.voicesecretary.pro;
+          java_code = """package com.voicesecretary.pro;
           import android.content.Context;
           import android.content.Intent;
           import android.content.pm.ApplicationInfo;
@@ -86,7 +86,7 @@ jobs:
                       else if ("prev".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
                       sendMediaKey(am, keyCode);
                   }
-                                    private void openAnyAvailablePlayer() {
+                  private void openAnyAvailablePlayer() {
                       try {
                           Intent defaultMusic = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
                           defaultMusic.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -115,7 +115,7 @@ jobs:
                       am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
                       am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
                   }
-                  private String ruToLat(String s) {
+                                    private String ruToLat(String s) {
                       StringBuilder sb = new StringBuilder();
                       for (char c : s.toLowerCase().toCharArray()) {
                           switch (c) {
@@ -137,7 +137,6 @@ jobs:
                       }
                       return sb.toString();
                   }
-
                   @JavascriptInterface
                   public boolean launchApp(String pkg) {
                       try {
@@ -208,7 +207,6 @@ jobs:
           open("android/app/src/main/java/com/voicesecretary/pro/MainActivity.java", "w").write(java_code)
           PYEOF
           npx cap sync android
-
       - name: Build Debug APK
         run: |
           cd android
@@ -219,4 +217,4 @@ jobs:
         with:
           name: voice-secretary-pro
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
+          
