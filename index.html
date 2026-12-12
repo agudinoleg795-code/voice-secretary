@@ -505,30 +505,64 @@ async function scheduleReminder(text, low) {
       return;
     }
 
-          if (low.includes('будильник') || low.includes('час') || low.includes('таймер')) {
-    const alarmTime = await scheduleReminder('Будильник', low);
-    if (alarmTime) {
-      setStatus('Будильник установлен на ' + alarmTime);
-      speak('Поставил будильник на ' + alarmTime);
-      return;
-    }
-        setStatus('Открываю Часы...');
-    speak('Открываю часы');
-    const clockOpened = await launchPackages([
-      'com.transsion.deskclock',
-      'com.google.android.deskclock',
-      'com.android.deskclock',
-      'com.sec.android.app.clockpackage',
-      'com.coloros.alarmclock',
-      'com.oplus.alarmclock',
-      'com.miui.clock'
-    ], null);
-    if (!clockOpened) {
-      window.location.href = 'intent:#Intent;action=android.intent.action.SHOW_ALARMS;end';
-    }
-    return;
-      
+              if (low.includes('будильник') || low.includes('час') || low.includes('таймер')) {
+      const alarmTime = await scheduleReminder('Будильник', low);
+      if (alarmTime) {
+        // Пытаемся также передать время в системный будильник Android
+        const parts = alarmTime.match(/(\d{1,2}):(\d{2})/);
+        if (parts) {
+          const h = parseInt(parts[1], 10);
+          const m = parseInt(parts[2], 10);
+          try {
+            if (window.Capacitor?.Plugins?.AppLauncher) {
+              await window.Capacitor.Plugins.AppLauncher.openUrl({
+                url: `intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${h};i.android.intent.extra.alarm.MINUTES=${m};B.android.intent.extra.alarm.SKIP_UI=false;end`
+              });
+            }
+          } catch (e) {}
+        }
+        setStatus('Будильник установлен на ' + alarmTime);
+        speak('Поставил будильник на ' + alarmTime);
+        return;
       }
+      setStatus('Открываю Часы...');
+      speak('Открываю часы');
+
+      // 1. Сначала пробуем открыть экран будильников через стандартный системный Intent (через AppLauncher, а не location.href)
+      let clockOpened = false;
+      try {
+        if (window.Capacitor?.Plugins?.AppLauncher) {
+          const res = await window.Capacitor.Plugins.AppLauncher.openUrl({
+            url: 'intent:#Intent;action=android.intent.action.SHOW_ALARMS;end'
+          });
+          clockOpened = !!(res && res.completed);
+        }
+      } catch (e) {}
+
+      // 2. Если не сработало — перебираем известные пакеты часов
+      if (!clockOpened) {
+        clockOpened = await launchPackages([
+          'com.transsion.deskclock',
+          'com.google.android.deskclock',
+          'com.android.deskclock',
+          'com.sec.android.app.clockpackage',
+          'com.coloros.alarmclock',
+          'com.oplus.alarmclock',
+          'com.miui.clock',
+          'com.huawei.deskclock',
+          'com.asus.deskclock'
+        ], null);
+      }
+
+      // 3. Крайний запасной вариант для WebView
+      if (!clockOpened) {
+        window.location.href = 'intent://alarm#Intent;action=android.intent.action.SHOW_ALARMS;end';
+      }
+      return;
+      }
+      
+      
+      
       
 
     if (low.includes('калькулятор') || low.includes('посчитай')) {
