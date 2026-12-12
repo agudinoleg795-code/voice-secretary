@@ -28,7 +28,7 @@ jobs:
           mkdir -p www
           cp index.html www/
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app-launcher@7 @capacitor/local-notifications@7 @capacitor-community/speech-recognition@7 @capacitor-community/text-to-speech@7
+          npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android @capacitor/app-launcher @capacitor/local-notifications @capacitor-community/speech-recognition @capacitor-community/text-to-speech
           npx cap init "Voice Secretary" "com.voicesecretary.pro" --web-dir www
           npx cap add android
 
