@@ -505,9 +505,16 @@ async function scheduleReminder(text, low) {
       return;
     }
 
-        setStatus('Открываю Часы...');
+          if (low.includes('будильник') || low.includes('час') || low.includes('таймер')) {
+    const alarmTime = await scheduleReminder('Будильник', low);
+    if (alarmTime) {
+      setStatus('Будильник установлен на ' + alarmTime);
+      speak('Поставил будильник на ' + alarmTime);
+      return;
+    }
+    setStatus('Открываю Часы...');
     speak('Открываю часы');
-    const clockOk = await launchPackages([
+    await launchPackages([
       'com.google.android.deskclock',
       'com.android.deskclock',
       'com.sec.android.app.clockpackage',
@@ -519,23 +526,8 @@ async function scheduleReminder(text, low) {
       'com.miui.clock'
     ], 'intent:#Intent;action=android.intent.action.SHOW_ALARMS;end');
     return;
-      
       }
-      setStatus('Открываю Часы...');
-      speak('Открываю часы');
-      await launchPackages([
-        'com.google.android.deskclock',
-        'com.android.deskclock',
-        'com.sec.android.app.clockpackage',
-        'com.transsion.deskclock',
-        'com.coloros.alarmclock',
-        'com.oplus.alarmclock',
-        'com.huawei.deskclock',
-        'com.asus.deskclock'
-          ], 'intent:#Intent;action=android.intent.action.SHOW_ALARMS;end');
-        
-      return;
-    }
+      
 
     if (low.includes('калькулятор') || low.includes('посчитай')) {
       setStatus('Открываю Калькулятор...');
