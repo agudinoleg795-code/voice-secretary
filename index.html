@@ -2,735 +2,540 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Voice Secretary PRO</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Voice Secretary Pro</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #151923;
-      --card-border: #252c3d;
-      --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.45);
-      --danger: #ef4444;
-      --danger-glow: rgba(239, 68, 68, 0.5);
-      --success: #10b981;
-      --warn: #f59e0b;
+      --bg: #0f1015;
+      --card: #181a22;
+      --card-inner: #121319;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.18);
       --text: #f3f4f6;
-      --muted: #9ca3af;
+      --muted: #8b90a0;
+      --border: #282b36;
+      --danger: #ef4444;
+      --ok: #22c55e;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 14px;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding: env(safe-area-inset-top, 16px) 16px 96px 16px;
-      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    header {
+        .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0 16px 0;
-      border-bottom: 1px solid var(--card-border);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
     }
-    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
-    .brand span { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .title h1 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 1.5px;
+      font-weight: 800;
+    }
+    .title span {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
     .plan-btn {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
+      background: var(--card-inner);
+      color: var(--gold);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: 13px;
+      padding: 8px 12px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
-        .voice-zone {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 18px 0 14px 0;
-      padding: 18px 12px;
+    .main-box {
       background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 14px;
     }
-    #micBtn {
-      width: 82px;
-      height: 82px;
+    .mic-ring {
+      width: 126px;
+      height: 126px;
+      margin: 0 auto 14px;
       border-radius: 50%;
-      border: none;
-      background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb);
-      color: #fff;
-      font-size: 34px;
+      border: 2px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 24px var(--accent-glow);
+      transition: 0.25s;
+    }
+    .mic-ring.listening {
+      border-color: var(--gold);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.45);
+      transform: scale(1.04);
+    }
+    .mic-btn {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle, #26231c 0%, #14151b 100%);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
-    #micBtn:active { transform: scale(0.93); }
-    #micBtn.listening {
-      background: radial-gradient(circle at 30% 30%, #f87171, #dc2626);
-      box-shadow: 0 0 30px var(--danger-glow);
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-      100% { transform: scale(1); }
-    }
-    #voiceStatus {
-      margin-top: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #e5e7eb;
-      text-align: center;
-      min-height: 20px;
-    }
-    .hint {
-      margin-top: 6px;
+                        }
+        .hint-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
       font-size: 12px;
+      line-height: 1.45;
       color: var(--muted);
-      text-align: center;
-      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+    .hint-box b { color: var(--gold); font-weight: 600; }
+    .status-line {
+      font-size: 12px;
+      color: var(--gold);
+      min-height: 18px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .input-row input {
+      flex: 1;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .input-row input:focus { border-color: var(--gold); }
+    .add-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: none;
+      background: var(--gold);
+      color: #111;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
     }
     .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .tab {
       background: var(--card);
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       color: var(--muted);
-      padding: 10px 4px;
       border-radius: 12px;
-      font-size: 12px;
+      padding: 10px 4px;
+      font-size: 11px;
       font-weight: 700;
-      text-align: center;
       cursor: pointer;
     }
     .tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-        }
-        .finance-bar {
-      display: flex;
-      justify-content: space-between;
-      background: #111827;
-      border: 1px solid var(--card-border);
-      padding: 12px 14px;
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-soft);
+      }
+        .summary-bar {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--gold);
       border-radius: 14px;
-      margin-bottom: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
       font-size: 13px;
       font-weight: 700;
+      color: var(--gold);
+      justify-content: space-between;
     }
-    .card {
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 30px;
+    }
+    .item {
       background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-    .card-top {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 6px;
+      gap: 10px;
     }
-    .badge {
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-weight: 700;
-      background: rgba(59, 130, 246, 0.18);
-      color: #60a5fa;
-    }
-    .card-text { font-size: 15px; line-height: 1.4; word-break: break-word; }
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .btn-sm {
-      background: #1f2636;
-      border: 1px solid #30394f;
-      color: #e5e7eb;
-      padding: 6px 10px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-done { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #34d399; }
-    .btn-del { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #f87171; }
-    .fab {
-      position: fixed;
-      right: 18px;
-      bottom: 22px;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-size: 30px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-      cursor: pointer;
-    }
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 99;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 18px;
-    }
-    .modal-box h3 { margin-bottom: 12px; font-size: 16px; }
-    .modal-box select, .modal-box input, .modal-box textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--card-border);
+    .item-info { flex: 1; }
+    .item-text { font-size: 14px; line-height: 1.35; word-break: break-word; }
+    .item-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .item-actions { display: flex; gap: 6px; }
+    .act-btn {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
       border-radius: 10px;
-      margin-bottom: 10px;
-      font-size: 14px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
     }
-    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+    .act-btn.done { color: var(--ok); border-color: var(--ok); }
+    .act-btn.del { color: var(--danger); border-color: var(--danger); }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 26px 10px;
+    }
   </style>
 </head>
-  <body>
-  <header>
-    <div class="brand">
-      <h1>VOICE SECRETARY</h1>
-      <span>Full AI Assistant PRO</span>
+<body>
+  <div class="header">
+    <div class="title">
+      <h1>VOICE<br>SECRETARY</h1>
+      <span>FULL AI ASSISTANT PRO</span>
     </div>
-    <button class="plan-btn" onclick="readDailyPlan()">🔊 План дня</button>
-  </header>
-  <section class="voice-zone">
-    <button id="micBtn" onclick="toggleVoice()">🎙</button>
-    <div id="voiceStatus">Нажми, чтобы сказать</div>
-    <div class="hint">Скажи: «В 19:00 репетиция», «Заметка купить струны», «Расход 1500 бензин» или «Открой ВК»</div>
-  </section>
-  <nav class="tabs">
-    <div class="tab active" data-tab="tasks" onclick="switchTab('tasks')">Задачи</div>
-    <div class="tab" data-tab="notes" onclick="switchTab('notes')">Заметки</div>
-    <div class="tab" data-tab="finance" onclick="switchTab('finance')">Финансы</div>
-    <div class="tab" data-tab="archive" onclick="switchTab('archive')">Архив</div>
-  </nav>
-  <div id="financeSummary" class="finance-bar" style="display:none;"></div>
-  <main id="itemsList"></main>
-  <button class="fab" onclick="openModal()">+</button>
-  <div id="itemModal" class="modal">
-    <div class="modal-box">
-      <h3 id="modalTitle">Новая запись</h3>
-      <select id="itemType">
-        <option value="tasks">Задача / Напоминание</option>
-        <option value="notes">Заметка</option>
-        <option value="expense">Расход (Финансы)</option>
-        <option value="income">Доход (Финансы)</option>
-      </select>
-      <textarea id="itemText" rows="3" placeholder="Текст задачи, заметки или описания..."></textarea>
-      <input id="itemAmount" type="number" placeholder="Сумма в рублях (для финансов)" />
-      <input id="itemTime" type="datetime-local" />
-      <div class="modal-btns">
-        <button class="btn-sm" onclick="closeModal()">Отмена</button>
-        <button class="plan-btn" onclick="saveModalItem()">Сохранить</button>
-      </div>
+    <button class="plan-btn" id="planBtn" type="button">🔊 План дня</button>
+  </div>
+
+  <div class="main-box">
+    <div class="mic-ring" id="micRing">
+      <button class="mic-btn" id="micBtn" type="button">
+        <span style="font-size: 26px;">🎙️</span>
+        <span id="micLabel">СКАЗАТЬ</span>
+      </button>
+    </div>
+
+    <div class="status-line" id="statusLine">Готов к работе</div>
+
+    <div class="hint-box">
+      <b>Команды:</b> «Открой ВК», «Включи радио», «Найди...», «Позвони...»<br>
+      <b>Записи:</b> «В 19:00 репетиция», «Расход 1500 бензин» или любая заметка
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="textInput" placeholder="Напиши или скажи команду..." />
+      <button class="add-btn" id="addBtn" type="button">+</button>
     </div>
   </div>
 
-            <script>
-    let items = [];
+  <div class="tabs">
+    <button class="tab active" data-tab="tasks" type="button">ЗАДАЧИ</button>
+    <button class="tab" data-tab="notes" type="button">ЗАМЕТКИ</button>
+    <button class="tab" data-tab="finance" type="button">ФИНАНСЫ</button>
+    <button class="tab" data-tab="archive" type="button">АРХИВ</button>
+  </div>
+
+  <div class="summary-bar" id="summaryBar">
+    <span>Всего расходов:</span>
+    <span id="totalSum">0 ₽</span>
+  </div>
+
+  <div class="list" id="itemsList"></div>
+
+    <script>
+    const STORAGE_KEY = 'voice_secretary_data_v2';
     let currentTab = 'tasks';
     let isListening = false;
-    let editId = null;
+
+    let items = [];
     try {
-      items = JSON.parse(localStorage.getItem('vs_items_v2') || '[]');
+      items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
     } catch (e) {
       items = [];
     }
-    function saveItems() {
-      try {
-        localStorage.setItem('vs_items_v2', JSON.stringify(items));
-      } catch (e) {}
-    }
-    function getPlugins() {
-      const cap = window.Capacitor || {};
-      const plugins = cap.Plugins || {};
-      return {
-        SR: plugins.SpeechRecognition || null,
-        TTS: plugins.TextToSpeech || null,
-        LN: plugins.LocalNotifications || null,
-        Sys: window.AndroidSystem || null
-      };
-    }
-    function setStatus(msg, isErr) {
-      const el = document.getElementById('voiceStatus');
-      if (!el) return;
-      el.textContent = msg;
-      el.style.color = isErr ? '#f87171' : '#e5e7eb';
-    }
-    function setMicUI(active) {
-      isListening = active;
-      const btn = document.getElementById('micBtn');
-      if (!btn) return;
-      if (active) btn.classList.add('listening');
-      else btn.classList.remove('listening');
+
+    const statusLine = document.getElementById('statusLine');
+    const textInput = document.getElementById('textInput');
+    const itemsList = document.getElementById('itemsList');
+    const micRing = document.getElementById('micRing');
+    const micLabel = document.getElementById('micLabel');
+    const summaryBar = document.getElementById('summaryBar');
+    const totalSum = document.getElementById('totalSum');
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     }
 
-                  async function speak(text) {
-      if (!text) return;
-      const { TTS } = getPlugins();
-      try {
-        if (TTS && typeof TTS.speak === 'function') {
-          await TTS.speak({ text: text, lang: 'ru-RU', rate: 1.05, pitch: 1.0, volume: 1.0 });
-          return;
-        }
-      } catch (e) {}
+    function setStatus(msg) {
+      statusLine.textContent = msg;
+    }
+
+    function speak(text) {
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'ru-RU';
+          u.rate = 1.05;
           window.speechSynthesis.speak(u);
         }
       } catch (e) {}
     }
-    async function toggleVoice() {
-      const { SR } = getPlugins();
-      if (!SR) {
-        startWebFallback();
-        return;
-      }
-      if (isListening) {
-        try { await SR.stop(); } catch (e) {}
-        setMicUI(false);
-        setStatus('Остановлено', false);
-        return;
-      }
-      try {
-        setStatus('Запрос доступа к микрофону...', false);
-        if (typeof SR.requestPermissions === 'function') {
-          const perm = await SR.requestPermissions();
-          if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') {
-            setStatus('Нет разрешения на микрофон!', true);
-            return;
-          }
-        }
-        setMicUI(true);
-        setStatus('Слушаю... Говорите', false);
-        const res = await SR.start({
-          language: 'ru-RU',
-          maxResults: 1,
-          prompt: 'Говорите команду...',
-          partialResults: false,
-          popup: false
-        });
-        setMicUI(false);
-        const spoken = (res && res.matches && res.matches[0]) ? res.matches[0] : '';
-        if (spoken) {
-          setStatus('Распознано: «' + spoken + '»', false);
-          handleCommand(spoken);
-        } else {
-          setStatus('Ничего не услышал. Нажми ещё раз', false);
-        }
-      } catch (err) {
-        setMicUI(false);
-        const msg = (err && err.message) ? err.message : String(err);
-        setStatus('Ошибка речи: ' + msg, true);
-      }
-    }
 
-                  function startWebFallback() {
-      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!Rec) {
-        setStatus('Плагин речи не найден на устройстве', true);
-        return;
-      }
-      try {
-        const r = new Rec();
-        r.lang = 'ru-RU';
-        r.interimResults = false;
-        setMicUI(true);
-        setStatus('Слушаю (Web)...', false);
-        r.onresult = (e) => {
-          setMicUI(false);
-          const txt = e.results[0][0].transcript;
-          setStatus('Распознано: «' + txt + '»', false);
-          handleCommand(txt);
-        };
-        r.onerror = (e) => {
-          setMicUI(false);
-          setStatus('Ошибка Web-речи: ' + e.error, true);
-        };
-        r.onend = () => setMicUI(false);
-        r.start();
-      } catch (e) {
-        setMicUI(false);
-        setStatus('Сбой запуска микрофона', true);
-      }
-    }
-    function parseRussianTime(text) {
-      const now = new Date();
-      let target = null;
-      let clean = text;
-      const inMin = clean.match(/через\s+(\d+)\s*(?:минут\w*|мин)/i);
-      const inHour = clean.match(/через\s+(\d+)\s*(?:час\w*|ч)/i);
-      const inHalf = clean.match(/через\s+полчаса/i);
-      if (inMin) {
-        target = new Date(now.getTime() + parseInt(inMin[1], 10) * 60000);
-        clean = clean.replace(inMin[0], '');
-      } else if (inHour) {
-        target = new Date(now.getTime() + parseInt(inHour[1], 10) * 3600000);
-        clean = clean.replace(inHour[0], '');
-      } else if (inHalf) {
-        target = new Date(now.getTime() + 30 * 60000);
-        clean = clean.replace(inHalf[0], '');
-      }
-      const exact = clean.match(/(?:в|на)\s+(\d{1,2})[:.\s-](\d{2})/i) || clean.match(/(?:в|на)\s+(\d{1,2})\s*(?:утра|вечера|дня|ночи|час\w*)?/i);
-      if (exact) {
-        let h = parseInt(exact[1], 10);
-        const m = exact[2] ? parseInt(exact[2], 10) : 0;
-        if (/вечера|дня/i.test(exact[0]) && h < 12) h += 12;
-        if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
-          target = target || new Date(now);
-          target.setHours(h, m, 0, 0);
-          clean = clean.replace(exact[0], '');
-        }
-      }
-      if (/завтра/i.test(clean)) {
-        target = target || new Date(now);
-        target.setDate(target.getDate() + 1);
-        clean = clean.replace(/завтра/gi, '');
-      } else if (/послезавтра/i.test(clean)) {
-        target = target || new Date(now);
-        target.setDate(target.getDate() + 2);
-        clean = clean.replace(/послезавтра/gi, '');
-      } else if (target && target <= now && !inMin && !inHour && !inHalf) {
-        target.setDate(target.getDate() + 1);
-      }
-      return { date: target, cleanText: clean.replace(/\s+/g, ' ').trim() };
-    }
-
-                  function handleSystemCommands(raw) {
-      const low = raw.toLowerCase().trim();
-      const { Sys } = getPlugins();
-      if (/^(?:включи|запусти|поставь)\s+музык/i.test(low) || low === 'музыка' || low === 'плей') {
-        if (Sys && Sys.mediaAction) Sys.mediaAction('play');
-        speak('Включаю музыку');
-        return true;
-      }
-      if (/^(?:пауза|стоп|останови\s+музыку|выключи\s+музыку)/i.test(low)) {
-        if (Sys && Sys.mediaAction) Sys.mediaAction('pause');
-        speak('Ставлю на паузу');
-        return true;
-      }
-      if (/^(?:следующий|дальше|переключи\s+трек|впер[её]д)/i.test(low)) {
-        if (Sys && Sys.mediaAction) Sys.mediaAction('next');
-        speak('Следующий трек');
-        return true;
-      }
-      if (/^(?:предыдущий|назад|прошлый\s+трек)/i.test(low)) {
-        if (Sys && Sys.mediaAction) Sys.mediaAction('prev');
-        speak('Предыдущий трек');
-        return true;
-      }
-      const callMatch = low.match(/^(?:позвони|набери)\s+(.+)/i);
-      if (callMatch) {
-        const target = callMatch[1].trim();
-        const digits = target.replace(/[^\d+]/g, '');
-        if (Sys && Sys.openDialer) Sys.openDialer(digits);
-        speak('Открываю звонилку');
-        return true;
-      }
-      const openMatch = low.match(/^(?:открой|запусти)\s+(.+)/i);
-      if (openMatch) {
-        const appName = openMatch[1].trim();
-        const sites = {
-          'вк': 'https://vk.com', 'вконтакте': 'https://vk.com',
-          'ютуб': 'https://youtube.com', 'youtube': 'https://youtube.com',
-          'яндекс': 'https://ya.ru', 'погода': 'https://yandex.ru'
-        };
-        if (Sys && Sys.launchAppByName && Sys.launchAppByName(appName)) {
-          speak('Запускаю ' + appName);
-          return true;
-        }
-        if (sites[appName] && Sys && Sys.openUrl) {
-          Sys.openUrl(sites[appName]);
-          speak('Открываю ' + appName);
-          return true;
-        }
-        if (Sys && Sys.openUrl) {
-          Sys.openUrl('https://yandex.ru' + encodeURIComponent(appName));
-          speak('Ищу ' + appName);
-          return true;
-        }
-      }
-      return false;
-    }
-
-                  function handleCommand(raw) {
-      if (!raw) return;
-      if (handleSystemCommands(raw)) return;
-      const low = raw.toLowerCase().trim();
-      if (/^(?:план\s+дня|что\s+на\s+сегодня|расскажи\s+план)/i.test(low)) {
-        readDailyPlan();
-        return;
-      }
-      const expMatch = low.match(/^(?:расход|потратил|трата|купил\s+на)\s+(\d+)\s*(?:руб\w*|р)?\s*(.*)/i);
-      if (expMatch) {
-        const amt = parseFloat(expMatch[1]);
-        const desc = (expMatch[2] || 'Расход').trim();
-        addItem('expense', desc, amt, null);
-        speak('Записал расход ' + amt + ' рублей: ' + desc);
-        return;
-      }
-      const incMatch = low.match(/^(?:доход|получил|заработал|пришло)\s+(\d+)\s*(?:руб\w*|р)?\s*(.*)/i);
-      if (incMatch) {
-        const amt = parseFloat(incMatch[1]);
-        const desc = (incMatch[2] || 'Доход').trim();
-        addItem('income', desc, amt, null);
-        speak('Записал доход ' + amt + ' рублей: ' + desc);
-        return;
-      }
-      const noteMatch = low.match(/^(?:заметка|запиши|запомни)\s+(.+)/i);
-      if (noteMatch) {
-        const txt = noteMatch[1].trim();
-        addItem('notes', txt, 0, null);
-        speak('Заметка сохранена');
-        return;
-      }
-      let taskRaw = raw.replace(/^(?:напомни|задача|добавь\s+задачу)\s+/i, '').trim();
-      const parsed = parseRussianTime(taskRaw);
-      const finalText = parsed.cleanText || taskRaw;
-      const ts = parsed.date ? parsed.date.getTime() : null;
-      addItem('tasks', finalText, 0, ts);
-      if (ts) {
-        const tStr = parsed.date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-        speak('Поставил напоминание на ' + tStr + ': ' + finalText);
-      } else {
-        speak('Задача добавлена: ' + finalText);
-      }
-    }
-
-                  function addItem(type, text, amount, dueTime) {
-      const id = Date.now() + Math.floor(Math.random() * 1000);
-      const item = {
-        id: id,
-        type: type,
-        text: text,
-        amount: amount || 0,
-        dueTime: dueTime || null,
-        done: false,
-        createdAt: Date.now()
-      };
-      items.unshift(item);
-      saveItems();
-      if (type === 'expense' || type === 'income') switchTab('finance');
-      else switchTab(type);
-      if (dueTime && dueTime > Date.now()) {
-        scheduleReminder(item);
-      }
-    }
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.tab').forEach(el => {
-        el.classList.toggle('active', el.dataset.tab === tab);
-      });
-      renderItems();
-    }
-    async function scheduleReminder(item) {
-      const { LN } = getPlugins();
-      if (!LN || !item.dueTime) return;
-      try {
-        if (typeof LN.requestPermissions === 'function') {
-          await LN.requestPermissions();
-        }
-        await LN.schedule({
-          notifications: [{
-            id: item.id % 2147483640,
-            title: '🔔 Голосовое напоминание',
-            body: item.text,
-            schedule: { at: new Date(item.dueTime), allowWhileIdle: true },
-            sound: null,
-            extra: { itemId: item.id }
-          }]
-        });
-      } catch (e) {}
-    }
-
-
-                  function completeItem(id) {
-      const it = items.find(x => x.id === id);
-      if (!it) return;
-      it.done = true;
-      saveItems();
-      renderItems();
-      speak('Выполнено');
-    }
-    function restoreItem(id) {
-      const it = items.find(x => x.id === id);
-      if (!it) return;
-      it.done = false;
-      saveItems();
-      renderItems();
-    }
-    function snoozeItem(id, mins) {
-      const it = items.find(x => x.id === id);
-      if (!it) return;
-      const base = (it.dueTime && it.dueTime > Date.now()) ? it.dueTime : Date.now();
-      it.dueTime = base + mins * 60000;
-      it.done = false;
-      saveItems();
-      scheduleReminder(it);
-      renderItems();
-      speak('Перенёс на ' + mins + ' минут');
-    }
-    function deleteItem(id) {
-      items = items.filter(x => x.id !== id);
-      saveItems();
-      renderItems();
-    }
-
-
-                  function readDailyPlan() {
-      const activeTasks = items.filter(x => x.type === 'tasks' && !x.done);
-      if (activeTasks.length === 0) {
-        setStatus('На сегодня активных задач нет', false);
-        speak('На сегодня активных задач нет. Всё чисто!');
-        return;
-      }
-      const lines = activeTasks.map((t, idx) => {
-        if (t.dueTime) {
-          const d = new Date(t.dueTime);
-          const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-          return (idx + 1) + '. В ' + timeStr + ': ' + t.text;
-        }
-        return (idx + 1) + '. ' + t.text;
-      });
-      const speechText = 'План на сегодня. Задач: ' + activeTasks.length + '. ' + lines.join('. ');
-      setStatus('Озвучиваю план (' + activeTasks.length + ' задач)...', false);
-      speak(speechText);
-    }
-
-
-                  function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-    function renderItems() {
-      const list = document.getElementById('itemsList');
-      const finBar = document.getElementById('financeSummary');
-      if (!list) return;
-      if (currentTab === 'finance') {
-        const finItems = items.filter(x => (x.type === 'expense' || x.type === 'income') && !x.done);
-        let inc = 0, exp = 0;
-        finItems.forEach(x => {
-          if (x.type === 'income') inc += Number(x.amount || 0);
-          else exp += Number(x.amount || 0);
-        });
-        finBar.style.display = 'flex';
-        finBar.innerHTML = '<span style="color:#34d399">+' + inc + ' ₽</span>' +
-          '<span>Баланс: ' + (inc - exp) + ' ₽</span>' +
-          '<span style="color:#f87171">-' + exp + ' ₽</span>';
-      } else {
-        finBar.style.display = 'none';
-      }
-      const filtered = items.filter(x => {
-        if (currentTab === 'archive') return x.done;
-        if (currentTab === 'finance') return (x.type === 'expense' || x.type === 'income') && !x.done;
-        return x.type === currentTab && !x.done;
-      });
-      if (filtered.length === 0) {
-        list.innerHTML = '<div class="hint" style="margin-top:24px;">Здесь пока пусто</div>';
-        return;
-      }
-      list.innerHTML = filtered.map(it => buildCardHtml(it)).join('');
-    }
-
-
-
-                  function buildCardHtml(it) {
-      let badge = 'Задача';
-      if (it.type === 'notes') badge = 'Заметка';
-      if (it.type === 'expense') badge = 'Расход -' + it.amount + ' ₽';
-      if (it.type === 'income') badge = 'Доход +' + it.amount + ' ₽';
-      let timeLabel = '';
-      if (it.dueTime) {
-        const d = new Date(it.dueTime);
-        timeLabel = '⏰ ' + d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) +
-          ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-      }
-      let btns = '';
-      if (!it.done) {
-        btns += '<button class="btn-sm btn-done" onclick="completeItem(' + it.id + ')">✅ Выполнено</button>';
-        if (it.type === 'tasks') {
-          btns += '<button class="btn-sm" onclick="snoozeItem(' + it.id + ', 15)">+15 мин</button>';
-          btns += '<button class="btn-sm" onclick="snoozeItem(' + it.id + ', 60)">+1 час</button>';
-        }
-        btns += '<button class="btn-sm" onclick="speak(' + JSON.stringify(it.text) + ')">🔊 Озвучить</button>';
-      } else {
-        btns += '<button class="btn-sm" onclick="restoreItem(' + it.id + ')">↩ Вернуть</button>';
-      }
-      btns += '<button class="btn-sm btn-del" onclick="deleteItem(' + it.id + ')">🗑</button>';
-      return '<div class="card">' +
-        '<div class="card-top"><span class="badge">' + badge + '</span><span>' + timeLabel + '</span></div>' +
-        '<div class="card-text">' + escapeHtml(it.text) + '</div>' +
-        '<div class="card-actions">' + btns + '</div></div>';
-    }
-
-
-
-      function openModal() {
-      editId = null;
-      document.getElementById('itemText').value = '';
-      document.getElementById('itemAmount').value = '';
-      document.getElementById('itemTime').value = '';
-      document.getElementById('itemModal').classList.add('open');
-    }
-    function closeModal() {
-      document.getElementById('itemModal').classList.remove('open');
-    }
-    function saveModalItem() {
-      const type = document.getElementById('itemType').value;
-      const text = document.getElementById('itemText').value.trim();
-      const amount = parseFloat(document.getElementById('itemAmount').value) || 0;
-      const timeVal = document.getElementById('itemTime').value;
+          function handleCommand(rawText) {
+      const text = (rawText || '').trim();
       if (!text) return;
-      const dueTime = timeVal ? new Date(timeVal).getTime() : null;
-      addItem(type, text, amount, dueTime);
-      closeModal();
+      const low = text.toLowerCase();
+
+      // 1. Открыть ВК
+      if (low.includes('вк') || low.includes('вконтакте') || low.includes('vk')) {
+        setStatus('Открываю ВКонтакте...');
+        speak('Открываю ВКонтакте');
+        window.open('https://vk.com', '_blank');
+        return;
+      }
+
+      // 2. Включить музыку / радио
+      if (low.includes('радио') || low.includes('бункер') || low.includes('музык') || low.includes('плей')) {
+        setStatus('Запускаю радио Бункер 36...');
+        speak('Запускаю радио');
+        window.open('https://myradio24.org/bunker36fm', '_blank');
+        return;
+      }
+
+      // 3. Поиск в интернете
+      if (low.startsWith('найди ') || low.startsWith('погугли ') || low.startsWith('поиск ')) {
+        const query = text.replace(/^(найди|погугли|поиск)\s+/i, '');
+        setStatus('Ищу: ' + query);
+        speak('Ищу в интернете');
+        window.open('https://yandex.ru' + encodeURIComponent(query), '_blank');
+        return;
+      }
+
+      // 4. Позвонить
+      if (low.startsWith('позвони') || low.includes('набери номер')) {
+        setStatus('Открываю телефон...');
+        speak('Открываю набор номера');
+        window.location.href = 'tel:';
+        return;
+      }
+
+            // 5. Финансы (если есть "расход", "потратил", "купил ... за 500" или число + руб)
+      const moneyMatch = low.match(/(?:расход|потратил|трата|оплатил|купил).*?(\d+(?:[.,]\d+)?)/) ||
+                         low.match(/(\d+(?:[.,]\d+)?)\s*(?:руб|р\b|₽)/);
+      if (moneyMatch || low.startsWith('расход ') || low.startsWith('потратил ')) {
+        const numMatch = text.match(/(\d+(?:[.,]\d+)?)/);
+        const amount = numMatch ? parseFloat(numMatch[1].replace(',', '.')) : 0;
+        items.unshift({
+          id: Date.now(),
+          type: 'finance',
+          text: text,
+          amount: amount,
+          date: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+        });
+        save();
+        switchTab('finance');
+        setStatus('Записан расход: ' + amount + ' ₽');
+        speak('Записал расход ' + amount + ' рублей');
+        return;
+      }
+
+      // 6. Задачи (если есть время "в 19:00", "завтра", "сегодня", "напомни", "задача")
+      if (/\bв\s*\d{1,2}[:.]\d{2}\b/.test(low) || /\bв\s*\d{1,2}\s*час/.test(low) ||
+          low.includes('завтра') || low.includes('сегодня') || low.includes('напомни') ||
+          low.startsWith('задача')) {
+        items.unshift({
+          id: Date.now(),
+          type: 'tasks',
+          text: text,
+          date: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+        });
+        save();
+        switchTab('tasks');
+        setStatus('Добавлена задача');
+        speak('Добавил в задачи');
+        return;
+      }
+
+      // 7. Всё остальное — в Заметки
+      const cleanNote = text.replace(/^заметка[:\s-]*/i, '');
+      items.unshift({
+        id: Date.now(),
+        type: 'notes',
+        text: cleanNote,
+        date: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      });
+      save();
+      switchTab('notes');
+      setStatus('Сохранено в заметки');
+      speak('Записал в заметки');
     }
-    window.addEventListener('DOMContentLoaded', () => {
-      renderItems();
-      const { LN } = getPlugins();
-      if (LN && typeof LN.requestPermissions === 'function') {
-        LN.requestPermissions().catch(() => {});
+
+          function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      render();
+    }
+
+    function render() {
+      const filtered = items.filter(i => i.type === currentTab);
+      if (currentTab === 'finance') {
+        summaryBar.style.display = 'flex';
+        const sum = filtered.reduce((acc, i) => acc + (i.amount || 0), 0);
+        totalSum.textContent = sum.toLocaleString('ru-RU') + ' ₽';
+      } else {
+        summaryBar.style.display = 'none';
+      }
+
+      if (!filtered.length) {
+        itemsList.innerHTML = '<div class="empty">В этом разделе пока пусто</div>';
+        return;
+      }
+
+      itemsList.innerHTML = filtered.map(item => `
+        <div class="item">
+          <div class="item-info">
+            <div class="item-text">${escapeHtml(item.text)}</div>
+            <div class="item-meta">${item.date}${item.amount ? ' • ' + item.amount + ' ₽' : ''}</div>
+          </div>
+          <div class="item-actions">
+            ${currentTab !== 'archive' ? `<button class="act-btn done" onclick="archiveItem(${item.id})">✓</button>` : ''}
+            <button class="act-btn del" onclick="deleteItem(${item.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    window.archiveItem = function(id) {
+      const it = items.find(i => i.id === id);
+      if (it) { it.type = 'archive'; save(); render(); setStatus('Перенесено в архив'); }
+    };
+
+    window.deleteItem = function(id) {
+      items = items.filter(i => i.id !== id);
+      save(); render(); setStatus('Удалено');
+    };
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const val = textInput.value.trim();
+      if (!val) return;
+      textInput.value = '';
+      handleCommand(val);
+    });
+
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('addBtn').click();
       }
     });
+
+    document.getElementById('planBtn').addEventListener('click', () => {
+      const tasks = items.filter(i => i.type === 'tasks');
+      const finances = items.filter(i => i.type === 'finance');
+      const sum = finances.reduce((acc, i) => acc + (i.amount || 0), 0);
+      if (!tasks.length && !sum) {
+        setStatus('На сегодня задач нет');
+        speak('На сегодня активных задач и расходов нет');
+        return;
+      }
+      const speech = `У вас задач: ${tasks.length}. ${tasks.map(t => t.text).join('. ')}. Общий расход: ${sum} рублей.`;
+      setStatus('Озвучиваю план дня...');
+      speak(speech);
+    });
+
+          function setListeningUI(active) {
+      isListening = active;
+      micRing.classList.toggle('listening', active);
+      micLabel.textContent = active ? 'СЛУШАЮ' : 'СКАЗАТЬ';
+    }
+
+    async function startVoice() {
+      const SR = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
+
+      // Вариант 1: Нативный Android плагин Capacitor (работает в APK)
+      if (SR) {
+        try {
+          if (isListening) {
+            await SR.stop();
+            setListeningUI(false);
+            return;
+          }
+          const perm = await SR.requestPermissions();
+          if (perm && perm.speechRecognition !== 'granted') {
+            setStatus('Нет разрешения на микрофон');
+            return;
+          }
+          setListeningUI(true);
+          setStatus('Говорите...');
+          const res = await SR.start({
+            language: 'ru-RU',
+            maxResults: 1,
+            prompt: 'Скажите команду...',
+            partialResults: false,
+            popup: true
+          });
+          setListeningUI(false);
+          if (res && res.matches && res.matches.length > 0) {
+            const heard = res.matches[0];
+            textInput.value = heard;
+            handleCommand(heard);
+          } else {
+            setStatus('Речь не распознана');
+          }
+        } catch (err) {
+          setListeningUI(false);
+          setStatus('Ошибка микрофона: ' + (err.message || err));
+        }
+        return;
+      }
+
+      // Вариант 2: Резервный браузерный ввод (если открыто в Chrome)
+      const WebSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (WebSR) {
+        const rec = new WebSR();
+        rec.lang = 'ru-RU';
+        rec.onstart = () => { setListeningUI(true); setStatus('Говорите...'); };
+        rec.onend = () => { setListeningUI(false); };
+        rec.onerror = (e) => { setListeningUI(false); setStatus('Ошибка: ' + e.error); };
+        rec.onresult = (e) => {
+          const heard = e.results[0][0].transcript;
+          textInput.value = heard;
+          handleCommand(heard);
+        };
+        rec.start();
+        return;
+      }
+
+      setStatus('Микрофон доступен только после сборки APK');
+    }
+
+    document.getElementById('micBtn').addEventListener('click', startVoice);
+    render();
   </script>
 </body>
 </html>
-
-
