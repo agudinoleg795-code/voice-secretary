@@ -28,10 +28,10 @@ jobs:
           npx cap init "Voice Secretary" "com.voicesecretary.pro" --web-dir www
           npx cap add android
 
-      - name: Configure Android Permissions & Native Media Bridge
-        run: |
+          - name: Configure Android Permissions & Native Media Bridge
+          run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          perl -i -pe 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.MAIN" />\n            <category android:name="android.intent.category.LAUNCHER" />\n        </intent>\n    </queries>\n    <application|' $MANIFEST
+          perl -i -pe 's|<application|<queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.APP_MUSIC" /></intent><intent><action android:name="android.intent.action.DIAL" /></intent></queries><uses-permission android:name="android.permission.INTERNET" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" /><uses-permission android:name="android.permission.POST_NOTIFICATIONS" /><application|' $MANIFEST
 
           MAIN_ACT="android/app/src/main/java/com/voicesecretary/pro/MainActivity.java"
           cat << 'EOF' > $MAIN_ACT
@@ -42,6 +42,8 @@ jobs:
           import android.media.AudioManager;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.os.SystemClock;
           import android.view.KeyEvent;
           import android.webkit.JavascriptInterface;
@@ -59,12 +61,30 @@ jobs:
                   public void mediaAction(String cmd) {
                       AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                       if (am == null) return;
+
+                      if ("play".equals(cmd) && !am.isMusicActive()) {
+                          try {
+                              Intent musicIntent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
+                              musicIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              startActivity(musicIntent);
+                          } catch (Exception ignored) {}
+
+                          new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                              sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY);
+                          }, 1200);
+                          return;
+                      }
+
                       int keyCode = KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
                       if ("play".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PLAY;
                       else if ("pause".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PAUSE;
                       else if ("next".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_NEXT;
                       else if ("prev".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
 
+                      sendMediaKey(am, keyCode);
+                  }
+
+                  private void sendMediaKey(AudioManager am, int keyCode) {
                       long now = SystemClock.uptimeMillis();
                       am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
                       am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
@@ -95,6 +115,7 @@ jobs:
           }
           EOF
           npx cap sync android
+          
 
       - name: Build Debug APK
         run: |
