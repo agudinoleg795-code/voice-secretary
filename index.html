@@ -6,7 +6,7 @@
 <title>VOICE SECRETARY PRO</title>
 <style>
   :root {
-    --bg: #08070e;
+    --bg: #08070d;
     --card: #101017;
     --card2: #141722;
     --gold: #e5c17b;
@@ -28,9 +28,9 @@
     margin: 0;
     padding: 12px;
     min-height: 100vh;
-    background: radial-gradient(circle at 50% 0%, #161826 0%, #08070e 65%);
+    background: radial-gradient(circle at 50% 0%, #161826 0%, #08070d 65%);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -115,7 +115,8 @@
     align-items: center;
     justify-content: center;
   }
-    .orb-ring {
+
+  .orb-ring {
     position: absolute;
     inset: 0;
     border-radius: 50%;
@@ -125,7 +126,7 @@
 
   .orb-ring.r2 {
     inset: -10px;
-    border-color: rgba(229, 193, 123, .1);
+    border-color: rgba(229, 193, 123, .12);
   }
 
   .listening .orb-ring {
@@ -139,7 +140,7 @@
 
   @keyframes pulseRing {
     0% { transform: scale(.92); opacity: .9; }
-    100% { transform: scale(1.25); opacity: 0; }
+    100% { transform: scale(1.35); opacity: 0; }
   }
 
   .mic-orb {
@@ -149,7 +150,7 @@
     border: none;
     cursor: pointer;
     background: radial-gradient(circle at 30% 25%, #3c3322 0%, #181920 58%, #090a0f 100%);
-    box-shadow: 0 15px 25px rgba(0, 0, 0, .8), inset 0 2px 4px rgba(255, 230, 138, .4), 0 0 0 2px var(--gold-dim);
+    box-shadow: 0 15px 25px rgba(0, 0, 0, .8), inset 0 2px 4px rgba(255, 230, 178, .4), 0 0 0 2px var(--gold-dim);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -165,7 +166,7 @@
   }
 
   .listening .mic-orb {
-    background: radial-gradient(circle at 30% 25%, #6b4e1e 0%, #2c2110 65%, #12100b 100%);
+    background: radial-gradient(circle at 30% 25%, #b48a3e 0%, #2c2110 65%, #12100b 100%);
     box-shadow: 0 0 32px rgba(229, 193, 123, .55), inset 0 2px 6px #fff;
     color: #fff;
   }
@@ -184,13 +185,13 @@
 
   .live-transcript {
     width: 100%;
-    min-height: 40px;
+    min-height: 41px;
     padding: 8px 12px;
     border-radius: 12px;
     background: rgba(6, 7, 10, .75);
     border: 1px solid rgba(255, 255, 255, .06);
     font-size: 12px;
-    color: #a2a8f0;
+    color: #a2a8f5;
     text-align: center;
     line-height: 1.35;
   }
@@ -210,8 +211,8 @@
     flex: 1;
     padding: 9px 12px;
     border-radius: 11px;
-    background: #090b10;
-    border: 1px solid rgba(255, 255, 255, .1);
+    background: #0b0b10;
+    border: 1px solid rgba(255, 255, 255, .11);
     color: #fff;
     font-size: 12px;
     outline: none;
@@ -229,11 +230,10 @@
     background: linear-gradient(135deg, var(--gold), #b48a3e);
     color: #090a0f;
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 800;
     cursor: pointer;
   }
-
-  .tabs {
+    .tabs {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 5px;
@@ -256,8 +256,9 @@
     background: linear-gradient(135deg, rgba(229, 193, 123, .22), rgba(180, 138, 62, .1));
     border-color: var(--gold);
     color: var(--gold-bright);
-    }
-    .fin-summary {
+  }
+
+  .fin-summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
@@ -276,7 +277,7 @@
 
   .fin-box-val {
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 800;
     margin-top: 2px;
   }
 
@@ -317,7 +318,7 @@
   .task-time {
     font-family: monospace;
     font-size: 11px;
-    font-weight: 900;
+    font-weight: 800;
     color: var(--gold-bright);
     background: rgba(229, 193, 123, .12);
     border: 1px solid var(--gold-dim);
@@ -396,7 +397,7 @@
     max-width: 400px;
     padding: 22px 18px;
     border-radius: 24px;
-    background: linear-gradient(180deg, #1a1d2b 0%, #0d0f13 100%);
+    background: linear-gradient(180deg, #1d1d2b 0%, #0d0f13 100%);
     border: 1.5px solid var(--gold);
     box-shadow: 0 0 50px rgba(229, 193, 123, .35);
     text-align: center;
@@ -412,7 +413,7 @@
     background: rgba(229, 193, 123, .16);
     color: var(--gold-bright);
     font-size: 10px;
-    font-weight: 900;
+    font-weight: 800;
     letter-spacing: 1.5px;
     text-transform: uppercase;
   }
@@ -478,7 +479,7 @@
       </button>
     </div>
     <div class="live-transcript" id="transcript">
-      Скажи: <span>«В 19:00 репетиция»</span>, <span>«Заметка купить струны»</span>,<br><span>«Расход 1500 бензин»</span> или <span>«Включи музыку»</span>
+      Скажи: <span>В 19:00 репетиция</span>, <span>Заметка купить струны</span> или <span>Расход 1500 бензин</span>
     </div>
     <div class="quick-row">
       <input class="quick-inp" id="manualInput" placeholder="Задача, заметка, расход или команда...">
@@ -503,7 +504,7 @@
     <div class="alarm-title" id="alarmText">Позвонить клиенту</div>
     <div class="alarm-grid">
       <button class="al-btn primary" onclick="finishAlarm()">✅ Выполнено</button>
-      <button class="al-btn" onclick="snoozeAlarm(10)">+10 мин</button>
+      <button class="al-btn" onclick="snoozeAlarm(15)">+15 мин</button>
       <button class="al-btn" onclick="snoozeAlarm(60)">+1 час</button>
       <button class="al-btn" style="grid-column: span 2" onclick="repeatAlarmVoice()">🔊 Повторить голосом</button>
     </div>
@@ -607,66 +608,98 @@ async function speakText(text) {
 
 function normalizeSpokenNumbers(str) {
   let s = str;
-  s = s.replace(/\b0\s+([0-9])\s+([0-5][0-9])\b/g, '0$1:$2');
+  s = s.replace(/\b([0-9]|[10-19])\s+([0-5][0-9])\b/g, '$1:$2');
   s = s.replace(/\b([01]?[0-9]|2[0-3])\s+([0-5][0-9])\b/g, '$1:$2');
   s = s.replace(/\b([01]?[0-9]|2[0-3])\.([0-5][0-9])\b/g, '$1:$2');
   return s;
 }
 
-// 1. Обработка системных команд (музыка, приложения, звонки, калькулятор)
+// 1. Универсальная обработка системных команд (поиск внутри соцсетей, музыка, плеер, любые приложения, звонки, калькулятор)
 function handleSystemOrUtilityCommand(raw) {
   const low = raw.toLowerCase().trim();
   const sys = window.AndroidSystem;
 
-    // Управление музыкой / плеером (понимает любую живую речь)
-  if (/(включи|вруби|запусти|поставь|воспроизведи|играй|продолжи|возобнови|хочу\s+послушать)\s*(музыку|музон|трек|песню|песни|плеер|аудио|радио)?|\bplay\b/i.test(low) && !/(яндекс|вк|вконтакте|ютуб|youtube|телеграм|ватсап|whatsapp|навигатор|карты|камер|настройк)/i.test(low)) {
+  // Умный поиск внутри ВК (например: «зайди в ВК в группу ...» или «найди в ВК ...»)
+  const vkSearchMatch = low.match(/(?:вк|вконтакте|контакте).*(?:группу|паблик|сообщество|найди|поищи|поиск|страницу)\s+(.+)/i)
+                     || low.match(/(?:найди|поищи|открой)\s+(?:в\s+вк|вконтакте)\s+(.+)/i);
+  if (vkSearchMatch && vkSearchMatch[1]) {
+    const q = encodeURIComponent(vkSearchMatch[1].trim());
+    if (sys && sys.openUrl) sys.openUrl(`https://vk.com{q}&c%5Bsection%5D=communities`);
+    transcriptEl.innerHTML = `🔎 Ищу в ВК: <span>${vkSearchMatch[1].trim()}</span>`;
+    speakText(`Ищу в ВКонтакте ${vkSearchMatch[1].trim()}`);
+    return true;
+  }
+
+  // Умный поиск в YouTube
+  const ytSearchMatch = low.match(/(?:ютуб|youtube|ютьюб).*(?:найди|поищи|включи|покажи)\s+(.+)/i)
+                     || low.match(/(?:найди|поищи|включи)\s+(?:на\s+ютубе|в\s+ютубе|на\s+youtube)\s+(.+)/i);
+  if (ytSearchMatch && ytSearchMatch[1]) {
+    const q = encodeURIComponent(ytSearchMatch[1].trim());
+    if (sys && sys.openUrl) sys.openUrl(`https://youtube.com{q}`);
+    transcriptEl.innerHTML = `▶️ Ищу на YouTube: <span>${ytSearchMatch[1].trim()}</span>`;
+    speakText(`Ищу на Ютубе ${ytSearchMatch[1].trim()}`);
+    return true;
+  }
+
+  // Поиск в интернете / браузере
+  const webSearchMatch = low.match(/(?:найди|поищи|загугли|погугли)\s+(?:в\s+интернете|в\s+сети|в\s+браузере|в\s+яндексе|в\s+гугле)?\s*(.+)/i);
+  if (webSearchMatch && webSearchMatch[1] && !/(?:музыку|трек|песню)/i.test(webSearchMatch[1])) {
+    const q = encodeURIComponent(webSearchMatch[1].trim());
+    if (sys && sys.openUrl) sys.openUrl(`https://ya.ru{q}`);
+    transcriptEl.innerHTML = `🌐 Ищу в сети: <span>${webSearchMatch[1].trim()}</span>`;
+    speakText(`Ищу ${webSearchMatch[1].trim()}`);
+    return true;
+  }
+
+  // Управление музыкой и плеером (понимает «зайди в плеер включи музыку» и просто «включи музыку»)
+  if (/(?:включи|вруби|запусти|поставь|воспроизведи|играй|продолжи|возобнови)\s*(?:музыку|музон|трек|песню|плейлист)|(?:зайди|открой).*(?:плеер).*(?:музыку|играй|включи)/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('play');
-    transcriptEl.innerHTML = '🎵 <span>Включаю музыку</span>';
+    transcriptEl.innerHTML = '▶️ <span>Открываю плеер и включаю музыку</span>';
     speakText('Включаю музыку');
     return true;
   }
 
-  if (/(останови|выключи|поставь\s+на\s+паузу|убери|приостанови)\s*(музыку|музон|трек|песню|песни|плеер|звук)?|\bпауза\b|\bстоп\b/i.test(low)) {
+  if (/(?:останови|выключи|поставь\s*на\s*паузу|убери|приостанови)\s*(?:музыку|музон|трек|песню|песни|плеер|звук)?|пауза/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('pause');
-    transcriptEl.innerHTML = '⏸ <span>Ставлю на паузу</span>';
+    transcriptEl.innerHTML = '⏸️ <span>Ставлю на паузу</span>';
     speakText('Пауза');
     return true;
   }
 
-  if (/(следующий|следующая|дальше|переключи|вперёд|вперед|пропусти|другой|другую)\s*(трек|песня|песню|композицию)?/i.test(low)) {
+  if (/(?:следующий|следующая|дальше|переключи|вперед|вперёд|пропусти|другой|другую)\s*(?:трек|песня|песню|композицию)?/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('next');
-    transcriptEl.innerHTML = '⏭ <span>Следующий трек</span>';
+    transcriptEl.innerHTML = '⏭️ <span>Следующий трек</span>';
     speakText('Следующий трек');
     return true;
   }
 
-  if (/(предыдущий|предыдущая|назад|верни|прошлый|прошлую)\s*(трек|песня|песню)?/i.test(low)) {
+  if (/(?:предыдущий|предыдущая|назад|верни|прошлый|прошлую)\s*(?:трек|песня|песню)?/i.test(low)) {
     if (sys && sys.mediaAction) sys.mediaAction('prev');
-    transcriptEl.innerHTML = '⏮ <span>Предыдущий трек</span>';
+    transcriptEl.innerHTML = '⏮️ <span>Предыдущий трек</span>';
     speakText('Предыдущий трек');
     return true;
   }
 
-  // Запуск любых приложений и плееров по живым фразам ("зайди в...", "вруби...", "открой...")
-  const appMatch = low.match(/(?:открой|запусти|зайди\s+в|зайди\s+во|перейди\s+в|загляни\s+в|включи|вруби|покажи)\s+([а-яa-z0-9\s\-]+)/i);
+  // Универсальный запуск ЛЮБОГО приложения на телефоне пользователя
+  const appMatch = low.match(/(?:открой|запусти|зайди\s*в|зайти\s*в|перейди\s*в|загляни\s*в|включи|вруби|покажи)\s+(.+)/i);
   if (appMatch) {
     const appName = appMatch[1].trim();
     const apps = [
-      { keys: ['телеграм', 'телегу', 'telegram', 'тг'], pkgs: ['org.telegram.messenger', 'org.telegram.messenger.web', 'org.thunderdog.challegram', 'com.nicegram.app'], title: 'Telegram' },
+      { keys: ['телеграм', 'телегу', 'telegram', 'тг'], pkgs: ['org.telegram.messenger', 'org.telegram.messenger.web'], title: 'Telegram' },
       { keys: ['ватсап', 'ватсапп', 'whatsapp', 'вотсап'], pkgs: ['com.whatsapp', 'com.whatsapp.w4b'], title: 'WhatsApp' },
       { keys: ['ютуб', 'youtube', 'ютьюб'], pkgs: ['com.google.android.youtube', 'app.revanced.android.youtube'], title: 'YouTube' },
-      { keys: ['яндекс музык', 'музыку яндекс', 'яндекс'], pkgs: ['ru.yandex.music'], title: 'Яндекс Музыку' },
-      { keys: ['вк музык', 'музыку вк'], pkgs: ['com.vk.music', 'com.uma.musicvk', 'com.vkontakte.android'], title: 'VK Музыку' },
+      { keys: ['яндекс музыку', 'музыку яндекс'], pkgs: ['ru.yandex.music'], title: 'Яндекс Музыку' },
+      { keys: ['вк музыку', 'музыку вк'], pkgs: ['com.vk.music', 'com.uma.musicvk'], title: 'VK Музыку' },
       { keys: ['вконтакте', 'вк', 'контакт'], pkgs: ['com.vkontakte.android', 'com.vtosters.android'], title: 'ВКонтакте' },
       { keys: ['спотифай', 'spotify'], pkgs: ['com.spotify.music'], title: 'Spotify' },
-      { keys: ['аимп', 'aimp'], pkgs: ['com.aimp.player'], title: 'AIMP' },
-      { keys: ['плеер', 'музыку', 'музон'], pkgs: ['ru.yandex.music', 'com.vk.music', 'com.vkontakte.android', 'com.google.android.apps.youtube.music', 'com.spotify.music', 'com.aimp.player', 'com.maxmpz.audioplayer', 'org.videolan.vlc', 'com.sec.android.app.music', 'com.miui.player', 'com.kilowatt.player'], title: 'плеер' },
-      { keys: ['навигатор', 'яндекс навигатор'], pkgs: ['ru.yandex.yandexnavi', 'ru.yandex.yandexmaps'], title: 'Яндекс Навигатор' },
-      { keys: ['карты', 'яндекс карты', 'гугл карты'], pkgs: ['ru.yandex.yandexmaps', 'com.google.android.apps.maps', 'ru.dublgis.dgismobile'], title: 'Карты' },
-      { keys: ['камеру', 'камера'], pkgs: ['com.android.camera', 'com.android.camera2', 'com.sec.android.app.camera', 'com.xiaomi.camera', 'com.motorola.camera3', 'com.motorola.camera2', 'com.huawei.camera'], title: 'Камеру' },
+      { keys: ['плеер', 'музыку', 'музон'], pkgs: ['com.kilowatt.player', 'com.aimp.player', 'ru.yandex.music', 'com.vk.music'], title: 'Плеер' },
+      { keys: ['навигатор', 'яндекс навигатор'], pkgs: ['ru.yandex.yandexnavi', 'ru.yandex.yandexmaps'], title: 'Навигатор' },
+      { keys: ['карты', 'яндекс карты', 'гугл карты'], pkgs: ['ru.yandex.yandexmaps', 'com.google.android.apps.maps'], title: 'Карты' },
+      { keys: ['камеру', 'камера'], pkgs: ['com.android.camera', 'com.android.camera2', 'com.sec.android.app.camera'], title: 'Камеру' },
       { keys: ['настройки', 'параметры'], pkgs: ['com.android.settings'], title: 'Настройки' },
       { keys: ['браузер', 'хром', 'chrome', 'интернет'], pkgs: ['com.android.chrome', 'com.yandex.browser'], title: 'Браузер' }
     ];
+
     for (const item of apps) {
       if (item.keys.some(k => appName.includes(k))) {
         let opened = false;
@@ -675,15 +708,23 @@ function handleSystemOrUtilityCommand(raw) {
             if (sys.launchApp(p)) { opened = true; break; }
           }
         }
-        transcriptEl.innerHTML = opened ? `🚀 Открываю <span>${item.title}</span>` : `⚠️ Приложение <span>${item.title}</span> не найдено`;
-        speakText(opened ? `Открываю ${item.title}` : `Не нашла приложение ${item.title}`);
-        return true;
+        if (opened) {
+          transcriptEl.innerHTML = `🚀 Открываю <span>${item.title}</span>`;
+          speakText(`Открываю ${item.title}`);
+          return true;
+        }
       }
     }
-        }
-        
-  // Звонок по номеру
-  const callMatch = low.match(/(?:позвони|набери)\s+([+\d\s\-()]{5,})/i);
+
+    if (sys && sys.launchAppByName && sys.launchAppByName(appName)) {
+      transcriptEl.innerHTML = `🚀 Открываю <span>${appName}</span>`;
+      speakText(`Открываю ${appName}`);
+      return true;
+    }
+  }
+
+          // Звонок по номеру
+  const callMatch = low.match(/(?:позвони|набери)\s+([\d\s\-()+]{5,})/i);
   if (callMatch) {
     const phone = callMatch[1].replace(/[^\d+]/g, '');
     if (sys && sys.openDialer) sys.openDialer(phone);
@@ -693,8 +734,8 @@ function handleSystemOrUtilityCommand(raw) {
     return true;
   }
 
-  // Голосовой калькулятор
-  const pctMatch = low.match(/(?:сколько\s+будет|посчитай)?\s*(\d+(?:[.,]\d+)?)\s*процент[а-я]*\s+от\s+(\d+(?:[.,]\d+)?)/i);
+  // Голосовой калькулятор (проценты)
+  const pctMatch = low.match(/(?:сколько\s+будет|посчитай)?\s*(\d+(?:[.,]\d+)?)\s*процента?\s*(?:от|из)\s*(\d+(?:[.,]\d+)?)/i);
   if (pctMatch) {
     const p = parseFloat(pctMatch[1].replace(',', '.'));
     const base = parseFloat(pctMatch[2].replace(',', '.'));
@@ -704,15 +745,16 @@ function handleSystemOrUtilityCommand(raw) {
     return true;
   }
 
-  const calcMatch = low.match(/(?:сколько\s+будет|посчитай)\s+(\d+(?:[.,]\d+)?)\s*(плюс|\+|минус|-|умножить\s+на|умножить|х|x|\*|разделить\s+на|разделить|делить\s+на|\/)\s*(\d+(?:[.,]\d+)?)/i);
+  // Голосовой калькулятор (арифметика)
+  const calcMatch = low.match(/(?:сколько\s+будет|посчитай)?\s*(\d+(?:[.,]\d+)?)\s*(плюс|\+|минус|\-|умножить\s*на|умножить|х|\*|разделить\s*на|разделить|делить\s*на|\/)\s*(\d+(?:[.,]\d+)?)/i);
   if (calcMatch) {
     const a = parseFloat(calcMatch[1].replace(',', '.'));
     const op = calcMatch[2];
     const b = parseFloat(calcMatch[3].replace(',', '.'));
     let res = 0;
     if (/плюс|\+/.test(op)) res = a + b;
-    else if (/минус|-/.test(op)) res = a - b;
-    else if (/умнож|х|x|\*/.test(op)) res = a * b;
+    else if (/минус|\-/.test(op)) res = a - b;
+    else if (/умнож|х|\*/.test(op)) res = a * b;
     else if (/дел|\//.test(op)) res = b !== 0 ? Math.round((a / b) * 100) / 100 : 'ошибка деления на ноль';
     transcriptEl.innerHTML = `🧮 Результат: <span>${res}</span>`;
     speakText(`Будет ${res}`);
@@ -721,7 +763,8 @@ function handleSystemOrUtilityCommand(raw) {
 
   return false;
 }
-        // 2. Умный маршрутизатор: Финансы / Заметка / Напоминание с повтором
+
+// 2. Умный маршрутизатор: Финансы / Заметка / Напоминание с повтором
 function processSmartPhrase(raw) {
   const text = raw.trim();
   if (!text) return;
@@ -730,9 +773,9 @@ function processSmartPhrase(raw) {
   if (handleSystemOrUtilityCommand(text)) return;
 
   // Проверка на Финансы ("расход 1500 бензин", "потратил 500 кофе", "доход 25000 концерт")
-  const finMatch = text.match(/^(?:запиши\s+)?(расход|потратил|трата|доход|получил|приход|заработал)\s+(\d+(?:[.,]\d+)?)\s*(?:руб[а-я]*|₽)?\s*(.*)$/i);
+  const finMatch = text.match(/^(?:запиши\s+)?(расход|потратил|трата|доход|получил|приход|заработал)\s+(\d+(?:[.,]\d+)?)\s*(.*)$/i);
   if (finMatch) {
-    const isIncome = /(доход|получил|приход|заработал)/i.test(finMatch[1]);
+    const isIncome = /доход|получил|приход|заработал/i.test(finMatch[1]);
     const amount = parseFloat(finMatch[2].replace(',', '.'));
     let title = (finMatch[3] || '').trim() || (isIncome ? 'Доход' : 'Расход');
     title = title.charAt(0).toUpperCase() + title.slice(1);
@@ -746,13 +789,13 @@ function processSmartPhrase(raw) {
     });
     saveAll();
     setTab('fin', document.querySelectorAll('.tab')[2]);
-    transcriptEl.innerHTML = `💰 ${isIncome ? 'Доход' : 'Расход'} <span>${amount} ₽</span>: «${title}»`;
+    transcriptEl.innerHTML = `💰 ${isIncome ? 'Доход' : 'Расход'} <span>${amount} ₽</span>: ${title}`;
     speakText(`Записала ${isIncome ? 'доход' : 'расход'} ${amount} рублей: ${title}`);
     return;
   }
 
   // Явная заметка ("заметка ...", "идея ...", "запиши мысль ...")
-  const explicitNote = text.match(/^(?:заметка|идея|запиши\s+идею|запиши\s+заметку|мысль)[:,\s]+(.+)$/i);
+  const explicitNote = text.match(/^(?:заметка|идея|запиши|записать|запиши\s+мысль)[:\s,\-]+(.+)$/i);
   if (explicitNote) {
     const noteText = explicitNote[1].trim();
     saveNoteItem(noteText);
@@ -763,7 +806,7 @@ function processSmartPhrase(raw) {
   const parsed = parseVoiceCommand(text);
 
   // Если время не называли вообще и это не команда "напомни" — сохраняем как Заметку!
-  if (!parsed.hasExplicitTime && !/^(напомни|будильник|поставь\s+напоминание)/i.test(text)) {
+  if (!parsed.hasExplicitTime && !/^(?:напомни|будильник|поставь\s+напоминание)/i.test(text)) {
     saveNoteItem(parsed.text);
     return;
   }
@@ -775,7 +818,7 @@ function processSmartPhrase(raw) {
 
   const timeStr = formatTaskTime(parsed.task.time);
   const repLabel = parsed.task.repeat ? ` (${parsed.task.repeatLabel})` : '';
-  transcriptEl.innerHTML = `✅ Напомню <span>${timeStr}${repLabel}</span>:<br>«${parsed.task.text}»`;
+  transcriptEl.innerHTML = `✅ Напомню <span>${timeStr}${repLabel}</span>:<br><b>${parsed.task.text}</b>`;
   speakText(`Записала. Напомню ${timeStr}: ${parsed.task.text}`);
 }
 
@@ -788,7 +831,7 @@ function saveNoteItem(rawNote) {
   });
   saveAll();
   setTab('notes', document.querySelectorAll('.tab')[1]);
-  transcriptEl.innerHTML = `📝 Сохранила заметку:<br>«<span>${cleanNote}</span>»`;
+  transcriptEl.innerHTML = `📝 Сохранила заметку:<br><span>${cleanNote}</span>`;
   speakText('Записала в заметки: ' + cleanNote);
 }
 
@@ -809,7 +852,7 @@ function parseVoiceCommand(raw) {
     clean = clean.replace(/каждый\s+день|ежедневно/i, '');
   } else {
     const repDays = [
-      { re: /кажд(?:ый|ое)\s+воскресенье/i, d: 0, lbl: 'по вс' },
+      { re: /кажд(?:ое|ый)\s+воскресенье/i, d: 0, lbl: 'по вс' },
       { re: /каждый\s+понедельник/i, d: 1, lbl: 'по пн' },
       { re: /каждый\s+вторник/i, d: 2, lbl: 'по вт' },
       { re: /каждую\s+среду/i, d: 3, lbl: 'по ср' },
@@ -834,12 +877,11 @@ function parseVoiceCommand(raw) {
     'ноль': 0, 'один': 1, 'одну': 1, 'час': 1, 'два': 2, 'две': 2,
     'три': 3, 'четыре': 4, 'пять': 5, 'шесть': 6, 'семь': 7, 'восемь': 8,
     'девять': 9, 'десять': 10, 'одиннадцать': 11, 'двенадцать': 12,
-    'тринадцать': 13, 'четырнадцать': 14, 'пятнадцать': 15, 'шестнадцать': 16,
+    'тринадцать': 13, 'пятнадцать': 15, 'шестнадцать': 16,
     'семнадцать': 17, 'восемнадцать': 18, 'девятнадцать': 19,
     'двадцать': 20, 'тридцать': 30, 'сорок': 40, 'пятьдесят': 50
   };
-
-  if (/через\s+полтора\s+часа/i.test(clean)) {
+          if (/через\s+полтора\s+часа/i.test(clean)) {
     target = new Date(now.getTime() + 90 * 60000);
     clean = clean.replace(/через\s+полтора\s+часа/i, '');
     timeSet = true; daySet = true;
@@ -848,8 +890,8 @@ function parseVoiceCommand(raw) {
     clean = clean.replace(/через\s+полчаса/i, '');
     timeSet = true; daySet = true;
   } else {
-    const relMin = clean.match(/через\s+(\d+|одну|две|три|четыре|пять|шесть|семь|восемь|девять|десять|пятнадцать|двадцать|тридцать|сорок|пятьдесят)\s*мин[а-я]*/i);
-    const relHour = clean.match(/через\s+(\d+|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять)?\s*час[а-я]*/i);
+    const relMin = clean.match(/через\s+(\d+|одну|две|три|четыре|пять|шесть|семь|восемь|девять|десять|пятнадцать|двадцать|тридцать|сорок|пятьдесят)\s*минут[уы]?/i);
+    const relHour = clean.match(/через\s+(\d+|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять)?\s*час(?:а|ов)?/i);
 
     if (relMin) {
       const m = parseInt(relMin[1], 10) || wordNumMap[relMin[1].toLowerCase()] || 10;
@@ -879,13 +921,13 @@ function parseVoiceCommand(raw) {
       daySet = true;
     } else {
       const days = [
-        { re: /в\s+воскресенье/i, d: 0 },
-        { re: /в\s+понедельник/i, d: 1 },
-        { re: /во?\s+вторник/i, d: 2 },
-        { re: /в\s+среду/i, d: 3 },
-        { re: /в\s+четверг/i, d: 4 },
-        { re: /в\s+пятницу/i, d: 5 },
-        { re: /в\s+субботу/i, d: 6 }
+        { re: /\bвоскресенье/i, d: 0 },
+        { re: /\bпонедельник/i, d: 1 },
+        { re: /\b(?:во\s+)?вторник/i, d: 2 },
+        { re: /\bсреду/i, d: 3 },
+        { re: /\bчетверг/i, d: 4 },
+        { re: /\bпятницу/i, d: 5 },
+        { re: /\bсубботу/i, d: 6 }
       ];
       for (const item of days) {
         if (item.re.test(clean)) {
@@ -901,20 +943,20 @@ function parseVoiceCommand(raw) {
   }
 
   if (!timeSet) {
-    if (/в\s+полдень/i.test(clean)) {
+    if (/\bполдень/i.test(clean)) {
       target.setHours(12, 0, 0, 0);
-      clean = clean.replace(/в\s+полдень/i, '');
+      clean = clean.replace(/\bполдень/i, '');
       timeSet = true;
-    } else if (/в\s+полночь/i.test(clean)) {
+    } else if (/\bполночь/i.test(clean)) {
       target.setHours(0, 0, 0, 0);
       if (!daySet) target.setDate(target.getDate() + 1);
-      clean = clean.replace(/в\s+полночь/i, '');
+      clean = clean.replace(/\bполночь/i, '');
       timeSet = true;
     } else {
       const timeMatch =
         clean.match(/(?:в\s+)?(\d{1,2}):(\d{2})(?:\s*(утра|дня|вечера|ночи))?/i) ||
-        clean.match(/\bв\s+(\d{1,2}|один|час|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать)(?:\s+(\d{1,2}))?\s*(утра|дня|вечера|ночи)\b/i) ||
-        clean.match(/\bв\s+(\d{1,2})\b/i);
+        clean.match(/\bв\s+(\d{1,2}|один|час|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|двадцать\s+один|двадцать\s+два|двадцать\s+три)(?:\s*час(?:а|ов)?)?(?:\s*(утра|дня|вечера|ночи))?/i) ||
+        clean.match(/\b(\d{1,2})\b/i);
 
       if (timeMatch) {
         const rawHour = timeMatch[1].toLowerCase();
@@ -948,10 +990,10 @@ function parseVoiceCommand(raw) {
   }
 
   clean = clean
-    .replace(/^(эй\s+секретарь|секретарь|пожалуйста|напомни(\s+мне)?|запиши|поставь\s+напоминание|нужно|надо)\s*/i, '')
-    .replace(/^(что\s+)?(нужно|надо)\s+/i, '')
+    .replace(/^(?:\s*(?:секретарь|секретарша|пожалуйста|напомни\s+мне?|запиши|поставь\s+напоминание|нужно|надо)\s*)+/i, '')
+    .replace(/^(?:что\s+)?(?:нужно|надо)\s+/i, '')
     .replace(/\s+/g, ' ')
-    .replace(/^[,.\-:\s]+|[,.\-:\s]+$/g, '')
+    .replace(/^[,.\-:;\s]+|[,.\-:;\s]+$/g, '')
     .trim();
 
   if (!clean) clean = text;
@@ -969,8 +1011,9 @@ function parseVoiceCommand(raw) {
       done: false
     }
   };
-        }
-        async function initNativeNotifications() {
+}
+
+async function initNativeNotifications() {
   const ln = window.Capacitor?.Plugins?.LocalNotifications;
   if (!ln) return;
   try {
@@ -1090,7 +1133,7 @@ async function toggleListen() {
       if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript;
       else interim += e.results[i][0].transcript;
     }
-    transcriptEl.innerHTML = `🎙️ <span>${finalTranscript || interim}</span>`;
+    transcriptEl.innerHTML = `<span>${finalTranscript || interim}</span>`;
   };
 
   recognition.onerror = () => { stopListeningUI(); };
@@ -1102,13 +1145,12 @@ async function toggleListen() {
     }
   };
   recognition.start();
-}
-
-function startListeningUI() {
+        }
+        function startListeningUI() {
   isListening = true;
   micStage.classList.add('listening');
   micLabel.textContent = 'Слушаю...';
-  transcriptEl.innerHTML = '🎙️ <span>Говори задачу, заметку или команду...</span>';
+  transcriptEl.innerHTML = '<span>Говори задачу, заметку или команду...</span>';
 }
 
 function stopListeningUI() {
@@ -1141,8 +1183,9 @@ function setTab(tab, btn) {
 function copyText(txt) {
   navigator.clipboard?.writeText(txt).catch(() => {});
   transcriptEl.innerHTML = '📋 <span>Скопировано в буфер обмена</span>';
-        }
-        function renderAll() {
+}
+
+function renderAll() {
   const listEl = document.getElementById('taskList');
   const finEl = document.getElementById('finSummary');
   finEl.style.display = currentTab === 'fin' ? 'block' : 'none';
@@ -1184,16 +1227,17 @@ function copyText(txt) {
       listEl.innerHTML = '<div class="empty">Финансовых записей нет.<br>Скажи «Расход 1500 бензин» или «Доход 25000 концерт».</div>';
       return;
     }
-    listEl.innerHTML = finances.map(f => `<div class="task-card">
-      <div class="task-top">
-        <div class="task-time" style="color:${f.type === 'in' ? 'var(--ok)' : 'var(--danger)'}">${f.type === 'in' ? '+' : '-'}${f.amount} ₽</div>
-        <div class="task-cat">${f.date}</div>
-      </div>
-      <div class="task-text">${f.title}</div>
-      <div class="task-actions">
-        <button class="act-btn del" onclick="finances = finances.filter(x => x.id !== ${f.id}); saveAll()">✕</button>
-      </div>
-    </div>`).join('');
+    listEl.innerHTML = finances.map(f => `
+      <div class="task-card">
+        <div class="task-top">
+          <div class="task-time" style="color:${f.type === 'in' ? 'var(--ok)' : 'var(--danger)'}">${f.type === 'in' ? '+' : '-'}${f.amount} ₽</div>
+          <div class="task-cat">${f.date}</div>
+        </div>
+        <div class="task-text">${f.title}</div>
+        <div class="task-actions">
+          <button class="act-btn del" onclick="finances = finances.filter(x => x.id !== ${f.id}); saveAll()">✕</button>
+        </div>
+      </div>`).join('');
     return;
   }
 
@@ -1210,7 +1254,7 @@ function copyText(txt) {
     const repBadge = t.repeatLabel ? ` · 🔁 ${t.repeatLabel}` : '';
     return `<div class="task-card ${isUrgent ? 'urgent' : ''} ${t.done ? 'done' : ''}">
       <div class="task-top">
-        <div class="task-time">${formatTaskTime(t.time)}${repBadge}</div>
+        <div class="task-time">⏰ ${formatTaskTime(t.time)}${repBadge}</div>
         <div class="task-cat">${t.repeat ? 'Повтор' : 'Напоминание'}</div>
       </div>
       <div class="task-text">${t.text}</div>
@@ -1245,13 +1289,12 @@ function completeTask(id) {
 
 function snoozeTask(id, mins) {
   const t = tasks.find(x => x.id === id);
-  if (t) {
-    t.time = Math.max(Date.now(), t.time) + mins * 60000;
-    t.done = false;
-    tasks.sort((a, b) => a.time - b.time);
-    saveAll();
-    scheduleNativeAlarm(t);
-  }
+  if (!t) return;
+  t.time = Math.max(Date.now(), t.time) + mins * 60000;
+  t.done = false;
+  tasks.sort((a, b) => a.time - b.time);
+  scheduleNativeAlarm(t);
+  saveAll();
 }
 
 function deleteTask(id) {
@@ -1299,11 +1342,11 @@ function speakBriefing() {
   unlockAudio();
   const active = tasks.filter(t => !t.done);
   if (!active.length) {
-    speakText('На ближайшее время задач нет. Всё чисто.');
+    speakText('На ближайшее время задач нет. Все чисто.');
     return;
   }
   const summary = active.slice(0, 5).map(t => `${formatTaskTime(t.time)}: ${t.text}`).join('. ');
-  speakText(`Ваш план задачи. Всего активных: ${active.length}. ${summary}`);
+  speakText(`Ваш план задач. Всего активных: ${active.length}. ${summary}`);
 }
 
 initNativeNotifications();
