@@ -294,16 +294,41 @@
       statusLine.textContent = msg;
     }
 
-    function speak(text) {
+    async function speak(text) {
+      const TTS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+      if (TTS) {
+        try {
+          await TTS.stop();
+          await TTS.speak({
+            text: text,
+            lang: 'ru-RU',
+            rate: 1.0,
+            pitch: 1.0,
+            volume: 1.0,
+            category: 'ambient'
+          });
+          return;
+        } catch (e) {}
+      }
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'ru-RU';
-          u.rate = 1.05;
           window.speechSynthesis.speak(u);
         }
       } catch (e) {}
+    }
+
+    async function openExternal(url) {
+      const AL = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppLauncher;
+      if (AL) {
+        try {
+          await AL.openUrl({ url: url });
+          return;
+        } catch (e) {}
+      }
+      window.location.href = url;
     }
 
     async function scheduleReminder(text, low) {
@@ -313,7 +338,6 @@
         await LN.requestPermissions();
         let targetDate = null;
 
-        // "через 10 минут" или "через 2 часа"
         const relMatch = low.match(/через\s+(\d+)\s*(минут|мин|час)/);
         if (relMatch) {
           const val = parseInt(relMatch[1], 10);
@@ -321,7 +345,6 @@
           targetDate = new Date(Date.now() + val * (isHour ? 3600000 : 60000));
         }
 
-        // "в 19:00" или "в 19.30"
         const timeMatch = low.match(/\bв\s*(\d{1,2})[:.](\d{2})\b/);
         if (!targetDate && timeMatch) {
           const now = new Date();
@@ -345,16 +368,16 @@
       } catch (e) {}
     }
 
-          function handleCommand(rawText) {
+    async function handleCommand(rawText) {
       const text = (rawText || '').trim();
       if (!text) return;
       const low = text.toLowerCase();
 
-      // 1. Универсальный запуск музыкального плеера телефона (работает автономно)
+      // 1. Универсальный запуск музыкального плеера телефона
       if (low.includes('музык') || low.includes('плеер') || low.includes('трек') || low.includes('песн') || low.includes('плей')) {
         setStatus('Открываю музыкальный плеер...');
         speak('Открываю плеер');
-        window.location.href = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MUSIC;end';
+        await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MUSIC;end');
         return;
       }
 
@@ -362,7 +385,7 @@
       if (low.includes('вк') || low.includes('вконтакте') || low.includes('vk')) {
         setStatus('Открываю ВКонтакте...');
         speak('Открываю ВКонтакте');
-        window.open('https://vk.com', '_blank');
+        await openExternal('https://vk.com');
         return;
       }
 
@@ -371,7 +394,8 @@
         const query = text.replace(/^(найди|погугли|поиск)\s+/i, '');
         setStatus('Ищу: ' + query);
         speak('Ищу в интернете');
-        window.open('https://yandex.ru' + encodeURIComponent(query), '_blank');
+                await openExternal('https://yandex.ru/search/?text=' + encodeURIComponent(query));
+        
         return;
       }
 
@@ -379,9 +403,10 @@
       if (low.startsWith('позвони') || low.includes('набери номер')) {
         setStatus('Открываю телефон...');
         speak('Открываю набор номера');
-        window.location.href = 'tel:';
+        await openExternal('tel:');
         return;
       }
+      
 
             // 5. Финансы (если есть траты, суммы, "расход", "потратил", "купил ... за 500")
       const moneyMatch = low.match(/(?:расход|потратил|трата|оплатил|купил).*?(\d+(?:[.,]\d+)?)/) ||
