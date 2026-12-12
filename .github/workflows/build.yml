@@ -77,26 +77,57 @@ jobs:
                       AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                       if (am == null) return;
 
-                      if ("play".equals(cmd) && !am.isMusicActive()) {
-                          try {
-                              Intent musicIntent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
-                              musicIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                              startActivity(musicIntent);
-                          } catch (Exception ignored) {}
+                      if ("play".equals(cmd)) {
+                          sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY);
 
                           new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                              sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY);
-                          }, 1200);
+                              if (!am.isMusicActive()) {
+                                  openAnyAvailablePlayer();
+                                  new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                                      sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY);
+                                  }, 1500);
+                              }
+                          }, 500);
                           return;
                       }
 
                       int keyCode = KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
-                      if ("play".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PLAY;
-                      else if ("pause".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PAUSE;
+                      if ("pause".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PAUSE;
                       else if ("next".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_NEXT;
                       else if ("prev".equals(cmd)) keyCode = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
 
                       sendMediaKey(am, keyCode);
+                  }
+
+                  private void openAnyAvailablePlayer() {
+                      String[] players = new String[] {
+                          "ru.yandex.music",
+                          "com.vk.music",
+                          "com.vkontakte.android",
+                          "com.google.android.apps.youtube.music",
+                          "com.spotify.music",
+                          "com.zvooq.openplay",
+                          "com.sec.android.app.music",
+                          "com.miui.player",
+                          "com.kilowatt.player"
+                      };
+
+                      for (String pkg : players) {
+                          try {
+                              Intent intent = getPackageManager().getLaunchIntentForPackage(pkg);
+                              if (intent != null) {
+                                  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                  startActivity(intent);
+                                  return;
+                              }
+                          } catch (Exception ignored) {}
+                      }
+
+                      try {
+                          Intent fallback = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
+                          fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(fallback);
+                      } catch (Exception ignored) {}
                   }
 
                   private void sendMediaKey(AudioManager am, int keyCode) {
@@ -129,6 +160,7 @@ jobs:
               }
           }
           EOF
+          
           npx cap sync android
 
       - name: Build Debug APK
