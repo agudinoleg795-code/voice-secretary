@@ -445,43 +445,75 @@ async function scheduleReminder(text, low) {
         return;
       }
 
-      // 2. Галерея / Фото / Камера / Часы / Будильник / Калькулятор / Календарь / Настройки
-      if (low.includes('галере') || low.includes('фотк') || low.includes('фотографи')) {
-        setStatus('Открываю Галерею...');
-        speak('Открываю галерею');
-        await launchPackages(['com.miui.gallery', 'com.sec.android.gallery3d', 'com.google.android.apps.photos'], 'https://google.com');
-        return;
+          // 2. Галерея / Контакты / Сообщения / Камера / Часы / Калькулятор / Календарь / Настройки
+    if (low.includes('галере') || low.includes('фото') || low.includes('фотографи')) {
+      setStatus('Открываю Галерею...');
+      speak('Открываю галерею');
+      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_GALLERY;end');
+      return;
+    }
+
+    if (low.includes('контакт') || low.includes('телефонн') || low.includes('книг')) {
+      setStatus('Открываю Контакты...');
+      speak('Открываю контакты');
+      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CONTACTS;end');
+      return;
+    }
+
+    if (low.includes('сообщени') || low.includes('смс') || low.includes('sms')) {
+      setStatus('Открываю Сообщения...');
+      speak('Открываю сообщения');
+      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MESSAGING;end');
+      return;
+    }
+
+    if (low.includes('камер')) {
+      setStatus('Открываю Камеру...');
+      speak('Открываю камеру');
+      await openExternal('intent:#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end');
+      return;
+    }
+
+    if (low.includes('будильник') || low.includes('часы') || low.includes('таймер')) {
+      const timeMatch = low.match(/(\d{1,2})[:.\s](\d{2})/) || low.match(/(?:на|в)\s*(\d{1,2})\b/);
+      if (timeMatch) {
+        const hrs = parseInt(timeMatch[1], 10);
+        const mins = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
+        if (hrs >= 0 && hrs <= 23 && mins >= 0 && mins <= 59) {
+          const pad = n => String(n).padStart(2, '0');
+          setStatus(`Ставлю будильник на ${pad(hrs)}:${pad(mins)}...`);
+          speak(`Ставлю будильник на ${hrs} ${mins === 0 ? 'ровно' : mins}`);
+          await openExternal(`intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${hrs};i.android.intent.extra.alarm.MINUTES=${mins};B.android.intent.extra.alarm.SKIP_UI=false;end`);
+          return;
+        }
       }
-      if (low.includes('камер')) {
-        setStatus('Открываю Камеру...');
-        speak('Открываю камеру');
-        await launchPackages(['com.android.camera', 'com.sec.android.app.camera'], null);
-        return;
+      setStatus('Открываю Часы...');
+      speak('Открываю часы и будильник');
+      await openExternal('intent:#Intent;action=android.intent.action.SHOW_ALARMS;end');
+      return;
+    }
+
+    if (low.includes('калькулятор') || low.includes('посчитай')) {
+      setStatus('Открываю Калькулятор...');
+      speak('Открываю калькулятор');
+      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CALCULATOR;end');
+      return;
+    }
+
+    if (low.includes('календар')) {
+      setStatus('Открываю Календарь...');
+      speak('Открываю календарь');
+      await openExternal('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CALENDAR;end');
+      return;
+    }
+
+    if (low.includes('настройк')) {
+      setStatus('Открываю Настройки...');
+      speak('Открываю настройки');
+      await openExternal('intent:#Intent;action=android.settings.SETTINGS;end');
+      return;
       }
-      if (low.includes('будильник') || low.includes('часы') || low.includes('таймер')) {
-        setStatus('Открываю Часы...');
-        speak('Открываю часы и будильник');
-        await launchPackages(['com.android.deskclock', 'com.sec.android.app.clockpackage', 'com.google.android.deskclock'], null);
-        return;
-      }
-      if (low.includes('калькулятор') || low.includes('посчитай')) {
-        setStatus('Открываю Калькулятор...');
-        speak('Открываю калькулятор');
-        await launchPackages(['com.miui.calculator', 'com.sec.android.app.popupcalculator', 'com.google.android.calculator'], null);
-        return;
-      }
-      if (low.includes('календар')) {
-        setStatus('Открываю Календарь...');
-        speak('Открываю календарь');
-        await launchPackages(['com.google.android.calendar'], 'https://google.com');
-        return;
-      }
-      if (low.includes('настройк')) {
-        setStatus('Открываю Настройки...');
-        speak('Открываю настройки');
-        await launchPackages(['com.android.settings'], null);
-        return;
-      }
+      
 
       // 3. Соцсети и мессенджеры (ВК, Телеграм, Ватсап, Ютуб, Навигатор)
       if (low.includes('вк') || low.includes('вконтакте') || low.includes('vk')) {
