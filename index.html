@@ -519,8 +519,10 @@ async function handleCommand(rawText) {
   const contactSearchMatch = low.match(/(?:найди|поищи|найти|позвони|набери|вызови|открой|зайди\s+в)\s+(?:в\s+)?(?:контакт\w*|телефонн\w*\s+книг\w*)?\s*([а-яёa-z0-9\s-]{2,})$/i)
     || low.match(/(?:контакт\w*)\s+(?:найди|поищи|найти)\s+(.+)$/i);
 
-  if (contactSearchMatch && contactSearchMatch[1] && !/^(контакт\w*|телефон\w*|книг\w*|музык\w*|плеер|галере\w*|фото|будильник\w*|час\w*|камер\w*|калькулятор|календар\w*|вк|телеграм\w*|ватсап\w*|браузер|настройк\w*)$/i.test(contactSearchMatch[1].trim())) {
-    const personName = contactSearchMatch[1].trim();
+    const cleanTarget = contactSearchMatch && contactSearchMatch[1] ? contactSearchMatch[1].replace(/^(?:в|на)\s+/i, '').trim() : '';
+  if (cleanTarget && !/^(?:контакт|телефон|книг|музык|плеер|галере|фото|будильник|час|камер|калькулятор|календар|вк|телеграм|ватсап|браузер|настройк)/i.test(cleanTarget)) {
+    const personName = cleanTarget;
+      
     if (window.NativeClock && window.NativeClock.findContact) {
       const found = window.NativeClock.findContact(personName);
       if (found === 'NO_PERM') {
