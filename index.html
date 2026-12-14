@@ -371,8 +371,16 @@
       visibility: 1,
       vibration: true
     });
+    if (LN.getDeliveredNotifications && LN.removeDeliveredNotifications) {
+      const delivered = await LN.getDeliveredNotifications();
+      if (delivered && delivered.notifications && delivered.notifications.length > 0) {
+        await LN.removeDeliveredNotifications({ notifications: delivered.notifications });
+      }
+    }
     LN.removeAllListeners();
     LN.addListener('localNotificationReceived', (notif) => {
+      const schedAt = notif && notif.schedule && notif.schedule.at ? new Date(notif.schedule.at).getTime() : 0;
+      if (schedAt && (Date.now() - schedAt > 120000)) return;
       const msg = notif.body || notif.title || 'Напоминание о задаче';
       setStatus('Напоминание: ' + msg);
       speak('Напоминаю: ' + msg);
@@ -387,14 +395,24 @@ async function scheduleReminder(text, low) {
     await initNotifications();
     let targetDate = null;
 
-    const relMatch = low.match(/через\s+(\d+)\s*(минут|мин|час)/);
+    const relMatch = low.match(/через\s*(\d+)\s*(минут|мин|час)/);
     if (relMatch) {
       const val = parseInt(relMatch[1], 10);
       const isHour = relMatch[2].startsWith('час');
       targetDate = new Date(Date.now() + val * (isHour ? 3600000 : 60000));
     }
 
-    const timeMatch = low.match(/(?:в|на)\s*(\d{1,2})[:.\s-](\d{2})/) || low.match(/(?:в|на)\s*(\d{1,2})\s*(?:час|ч\b)/);
+    let timeMatch = low.match(/(?:в|на)\s*(\d{1,2})[:.\s-](\d{2})/) || low.match(/(?:в|на)\s*(\d{1,2})\s*(?:час|ч\b)/);
+    if (!timeMatch) {
+      const nightCompact = low.match(/(?:в|на)\s*00(\d{1,2})\b/);
+      if (nightCompact) {
+        timeMatch = [nightCompact[0], '00', nightCompact[1].padStart(2, '0')];
+      }
+    }
+    if (!timeMatch && /\bполночь\b/.test(low)) {
+      timeMatch = ['полночь', '00', '00'];
+    }
+
     if (!targetDate && timeMatch) {
       const hrs = parseInt(timeMatch[1], 10);
       const mins = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
@@ -402,13 +420,13 @@ async function scheduleReminder(text, low) {
         const now = new Date();
         targetDate = new Date();
         targetDate.setHours(hrs, mins, 0, 0);
-        if (low.includes('завтра') || targetDate <= now) {
+        if (low.includes('завтра') || targetDate.getTime() <= now.getTime()) {
           targetDate.setDate(targetDate.getDate() + 1);
         }
       }
     }
 
-    if (targetDate) {
+    if (targetDate && targetDate.getTime() > Date.now()) {
       await LN.schedule({
         notifications: [{
           title: 'Voice Secretary — Напоминание',
@@ -427,55 +445,70 @@ async function scheduleReminder(text, low) {
   return null;
       }
       
+      
 
     async function handleCommand(rawText) {
-      const text = (rawText || '').trim();
-      if (!text) return;
-      const low = text.toLowerCase();
+  let text = (rawText || '').trim();
+  if (!text) return;
 
-      // 1. Музыка / Плеер
-      if (low.includes('музык') || low.includes('плеер') || low.includes('трек') || low.includes('песн') || low.includes('плей')) {
-        setStatus('Запускаю плеер...');
-        speak('Запускаю музыкальный плеер');
-        const ok = await launchPackages([
-          'com.miui.player', 'com.sec.android.app.music', 'ru.yandex.music',
-          'com.google.android.apps.youtube.music', 'com.spotify.music', 'com.vkontakte.android'
-        ], null);
-        if (!ok) { setStatus('Плеер не найден'); speak('Не нашёл плеер на телефоне'); }
-        return;
-      }
+  // 0. Исправляем "тысяча" vs "тысяча рублей" и убираем лишний значок ₽
+  text = text
+    .replace(/(\d+)\s*₽/gi, '$1')
+    .replace(/\b(тысяч[аиу]?|тыщ[аиу]?)\s+руб(л[ьяей]+|\.?)/gi, '1000 рублей')
+    .replace(/\b(тысяч[аиу]?|тыщ[аиу]?)(?!\s*руб)/gi, 'тысяча');
 
-     // 2. Галерея / Контакты / Сообщения / Камера / Часы / Калькулятор / Календарь / Настройки
-    if (low.includes('галере') || low.includes('фото') || low.includes('фотографи')) {
-      setStatus('Открываю Галерею...');
-      speak('Открываю галерею');
-      await launchPackages([
-        'com.google.android.apps.photos',
-        'com.miui.gallery',
-        'com.sec.android.gallery3d',
-        'com.transsion.gallery',
-        'com.coloros.gallery3d',
-        'com.oplus.gallery',
-        'com.vivo.gallery',
-        'com.huawei.photos',
-        'com.android.gallery3d'
-      ], 'content://media/internal/images/media');
-      return;
-    }
+  const low = text.toLowerCase();
 
-    if (low.includes('контакт') || low.includes('телефонн') || low.includes('книг')) {
-      setStatus('Открываю Контакты...');
-      speak('Открываю контакты');
-      await launchPackages([
-        'com.google.android.contacts',
-        'com.samsung.android.app.contacts',
-        'com.android.contacts',
-        'com.transsion.contacts',
-        'com.miui.contacts',
-        'com.coloros.contacts'
-      ], 'content://contacts/people/');
-      return;
-    }
+  // 1. Музыка / Плеер
+  if (low.includes('музык') || low.includes('плеер') || low.includes('трек') || low.includes('песн')) {
+    setStatus('Запускаю плеер...');
+    speak('Запускаю музыкальный плеер');
+    const ok = await launchPackages([
+      'com.miui.player', 'com.sec.android.app.music', 'ru.yandex.music',
+      'com.google.android.apps.youtube.music', 'com.spotify.music', 'com.vkontakte.android'
+    ], null);
+    if (!ok) { setStatus('Плеер не найден'); speak('Не нашел плеер на телефоне'); }
+    return;
+  }
+
+  // 2. Галерея / Поиск контакта по имени / Просто Контакты
+  if (low.includes('галере') || low.includes('фото') || low.includes('фотографи')) {
+    setStatus('Открываю Галерею...');
+    speak('Открываю галерею');
+    await launchPackages([
+      'com.google.android.apps.photos', 'com.miui.gallery', 'com.sec.android.gallery3d',
+      'com.transsion.gallery', 'com.coloros.gallery3d', 'com.oplus.gallery',
+      'com.vivo.gallery', 'com.huawei.photos', 'com.android.gallery3d'
+    ], 'content://media/internal/images/media');
+    return;
+  }
+
+  // Поименный поиск контакта
+  const contactSearchMatch = low.match(/(?:найди|поищи|найти|открой|зайди\s+в)\s+(?:в\s+)?(?:контакт\w*|телефонн\w*\s+книг\w*)\s+(.+)$/i)
+    || low.match(/(?:контакт\w*)\s+(?:найди|поищи|найти)\s+(.+)$/i);
+
+  if (contactSearchMatch && contactSearchMatch[1]) {
+    const personName = text.slice(text.length - contactSearchMatch[1].length).trim();
+    try { await navigator.clipboard.writeText(personName); } catch (e) {}
+    setStatus('Ищу контакт (имя скопировано): ' + personName);
+    speak('Ищу в контактах ' + personName);
+    await openExternal('intent:#Intent;action=android.intent.action.SEARCH;type=vnd.android.cursor.dir/person;S.query=' + encodeURIComponent(personName) + ';end');
+    return;
+  }
+
+  // Просто открыть Контакты (если имя не названо)
+  if (low.includes('контакт') || low.includes('телефон') || low.includes('книг')) {
+    setStatus('Открываю Контакты...');
+    speak('Открываю контакты');
+    await launchPackages([
+      'com.google.android.contacts', 'com.samsung.android.app.contacts',
+      'com.android.contacts', 'com.transsion.contacts',
+      'com.miui.contacts', 'com.coloros.contacts'
+    ], 'content://contacts/people/');
+    return;
+  }
+
+      
 
     if (low.includes('сообщени') || low.includes('смс') || low.includes('sms')) {
       setStatus('Открываю Сообщения...');
@@ -684,9 +717,12 @@ async function scheduleReminder(text, low) {
         return;
       }
 
-      // 6. Заметки (если явно сказано "Заметка..." или "Запиши...")
-      if (low.startsWith('заметка') || low.startsWith('запиши')) {
-        const cleanNote = text.replace(/^(заметка|запиши)[:\s-]*/i, '') || text;
+        // 6. Заметки (понимает "записку / за пнтку", но не путает со временем 00:07)
+  const hasTimePattern = /(?:в|на)\s*\d{1,2}[:.\s-]?\d{2}|(?:в|на)\s*00\d{1,2}\b|через\s*\d+\s*(?:мин|час)|полночь/.test(low);
+  if (!hasTimePattern && /^(?:заметк\w*|запиш\w*|запис\w*|за\s*п[аие]?нтк\w*)/i.test(low)) {
+    const cleanNote = text.replace(/^(?:заметк\w*|запиш\w*|запис\w*|за\s*п[аие]?нтк\w*)[:\s-]*/i, '') || text;
+
+      
         items.unshift({
           id: Date.now(),
           type: 'notes',
